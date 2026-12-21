@@ -30,6 +30,7 @@ npm run dev
 | `src/ts/`         | TypeScript modules                        |
 | `src/styles/`     | Global styles, imported in `src/main.ts`  |
 | `public/images/`  | Images, available in the app at `/images` |
+| `docs/`           | Project documentation                     |
 
 ## Commit convention
 
