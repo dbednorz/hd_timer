@@ -2,7 +2,7 @@
 
 > Early stage project. This README will grow along with it.
 
-Built with [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/).
+Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/).
 
 ## Getting started
 
@@ -16,8 +16,20 @@ npm run dev
 | Command           | Description                                 |
 | ----------------- | ------------------------------------------- |
 | `npm run dev`     | Start the development server                |
+| `npm run check`   | Type-check Svelte and TypeScript files      |
 | `npm run build`   | Type-check and build the project to `dist/` |
 | `npm run preview` | Preview the production build locally        |
+
+## Project structure
+
+| Path              | Contents                                  |
+| ----------------- | ----------------------------------------- |
+| `src/main.ts`     | Entry point, mounts the app               |
+| `src/App.svelte`  | Root component                            |
+| `src/components/` | Svelte components                         |
+| `src/ts/`         | TypeScript modules                        |
+| `src/styles/`     | Global styles, imported in `src/main.ts`  |
+| `public/images/`  | Images, available in the app at `/images` |
 
 ## Commit convention
 
