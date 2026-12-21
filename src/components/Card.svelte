@@ -66,7 +66,7 @@
     gap: 12px;
     border-radius: 16px;
     background-color: #ffffff;
-    box-shadow: 0 4px 16px rgba(255, 255, 255, 0.2);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     color: #19191c;
   }
 
@@ -78,6 +78,7 @@
 
   img {
     flex: 1;
+    max-width: 100%;
     min-height: 0;
     object-fit: contain;
   }
@@ -111,11 +112,9 @@
 
   .sale {
     background-color: #15803d;
-    background-image: none;
   }
 
   .loss {
     background-color: #dc2626;
-    background-image: none;
   }
 </style>
