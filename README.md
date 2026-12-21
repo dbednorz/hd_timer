@@ -1,0 +1,77 @@
+# hd_timer
+
+> Early stage project. This README will grow along with it.
+
+Built with [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/).
+
+## Getting started
+
+You need [Node.js](https://nodejs.org/) with npm. After cloning the repository, run:
+
+```sh
+npm install
+npm run dev
+```
+
+| Command           | Description                                 |
+| ----------------- | ------------------------------------------- |
+| `npm run dev`     | Start the development server                |
+| `npm run build`   | Type-check and build the project to `dist/` |
+| `npm run preview` | Preview the production build locally        |
+
+## Commit convention
+
+Every commit follows the same format, so the history is easy to read and search.
+
+### Structure
+
+```text
+<type>[(scope)][!]: <brief description>
+
+[detailed description]
+
+[footers]
+```
+
+Parts in `<angle brackets>` are required, parts in `[square brackets]` are optional. Do not type the brackets themselves.
+
+- **type**: the kind of change, one of the types listed below.
+- **scope**: the file, component or area the change affects, in parentheses, e.g. `(Card.svelte)`.
+- **!**: marks a commit that needs special attention, see [below](#drawing-attention-to-a-commit).
+- **brief description**: one line saying what was changed.
+- **detailed description**: what was wrong or missing, why, and how it was solved.
+- **footers**: extra information, such as a reference to an issue.
+
+Separate the first line, the detailed description and the footers with blank lines.
+
+### Types
+
+| Type       | When to use it                                                          |
+| ---------- | ----------------------------------------------------------------------- |
+| `feat`     | A feature was added                                                     |
+| `fix`      | A bug was fixed                                                         |
+| `ui`       | UI changes (how the app looks)                                          |
+| `ux`       | UX changes (how the app behaves for the user)                           |
+| `chore`    | Work that wasn't a top priority but had to be done at some point        |
+| `refactor` | Code changes or cleanups that don't change the final product in any way |
+| `docs`     | New or updated docs, including code comments such as `TODO` or `FIXME`  |
+| `test`     | New tests were added                                                    |
+| `misc`     | Everything that doesn't fit any other type                              |
+
+### Example
+
+```text
+fix(Card.svelte): Fixed the incorrect display of cards
+
+Due to incorrect styling in Card.svelte the cards were displaying incorrectly on all pages. Changed `text-align` from `left` to `right`
+
+Reference: <issue_id>
+```
+
+### Drawing attention to a commit
+
+Put `!` right before the colon when a commit deserves special attention from others, for example because it breaks existing behavior:
+
+```text
+fix(Card.svelte)!: Fixed the incorrect display of cards
+```
