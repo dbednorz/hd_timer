@@ -23,5 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Personal project plan
+# Personal project plan and notes
 docs/PLAN.md
+/NOTE.md
