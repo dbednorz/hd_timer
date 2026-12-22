@@ -1,7 +1,7 @@
 <script lang="ts">
-  import Card from './components/Card.svelte';
+	import Card from './components/Card.svelte';
 </script>
 
 <main>
-  <Card></Card>
+	<Card></Card>
 </main>
