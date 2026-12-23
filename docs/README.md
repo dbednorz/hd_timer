@@ -32,6 +32,14 @@ npm run dev
 | `public/images/`  | Images, available in the app at `/images` |
 | `docs/`           | Project documentation                     |
 
+## Styling
+
+The app is styled with Tailwind CSS classes directly in the components. Tailwind runs as a Vite plugin, so there is no separate config file or build step.
+
+Colors, the font and animations are defined in the `@theme` block in `src/styles/style.css`. Use these tokens (e.g. `bg-accent`, `text-danger`) instead of raw color values. Spacing, font sizes and radii come from the default Tailwind scale.
+
+Icons are SVG files in `public/images/`. They can't read the tokens, so when a color changes, update it in the icons too.
+
 ## Commit convention
 
 Every commit follows the same format, so the history is easy to read and search.

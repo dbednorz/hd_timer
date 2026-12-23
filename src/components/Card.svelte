@@ -1,8 +1,24 @@
+<!--
+@component
+One sausage on the roller with a timer that counts up from the moment the card is created.
+
+`Remove` asks for the reason (`Sale` or `Loss`). After that the removal can be undone for a few seconds, then the card disappears.
+-->
 <script lang="ts">
 	interface Props {
+		/** Name of the sausage */
 		title?: string;
+		/** Path to the image, the placeholder is used when it's missing or fails to load */
 		image?: string;
 	}
+
+	/**
+	 * - `onRoller`: the timer is running
+	 * - `confirmingRemoval`: the timer is running, `Sale`, `Loss` and cancel are shown
+	 * - `undoable`: removed, but can still be undone
+	 * - `removed`: the card is no longer displayed
+	 */
+	type Status = 'onRoller' | 'confirmingRemoval' | 'undoable' | 'removed';
 
 	const PLACEHOLDER = '/images/placeholder.svg';
 
@@ -12,24 +28,26 @@
 	const OVERDUE_AFTER = OVERDUE_HOURS * 60 * 60 * 1000; // in milliseconds
 	const UNDO_TIME = 5000; // in milliseconds
 
+	// Tailwind classes shared by the buttons: BUTTON is the base, the others set the look
 	const BUTTON =
 		'flex min-h-16 min-w-16 cursor-pointer touch-manipulation items-center justify-center rounded-xl border font-bold';
 	const PRIMARY =
 		'border-accent bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed';
 	const SECONDARY =
-		'bg-surface hover:bg-surface-hover active:bg-surface-pressed';
+		'border-control-border bg-surface hover:bg-surface-hover active:bg-surface-pressed';
+	const DANGER =
+		'border-danger bg-surface text-danger hover:bg-surface-hover active:bg-surface-pressed';
 
 	const id = $props.id();
 	const creationTime = Date.now();
 	let now = $state(creationTime);
-	let status = $state<
-		'onRoller' | 'confirmingRemoval' | 'undoable' | 'removed'
-	>('onRoller');
+	let status = $state<Status>('onRoller');
 	let imageFailed = $state(false);
 
 	const elapsed = $derived(formatTime(now - creationTime));
 	const overdue = $derived(now - creationTime >= OVERDUE_AFTER);
 
+	// Updates the timer every second while the sausage is on the roller
 	$effect(() => {
 		if (status === 'undoable' || status === 'removed') return;
 
@@ -40,6 +58,7 @@
 		return () => clearInterval(interval);
 	});
 
+	// Hides the card when the time for undo ends
 	$effect(() => {
 		if (status !== 'undoable') return;
 
@@ -50,11 +69,13 @@
 		return () => clearTimeout(timeout);
 	});
 
+	/** Puts the sausage back. The start time didn't change, so the timer includes the time in between */
 	function undoRemoval() {
 		now = Date.now();
 		status = 'onRoller';
 	}
 
+	/** Formats milliseconds as `HH:MM:SS` */
 	function formatTime(milliseconds: number): string {
 		const totalSeconds = Math.floor(milliseconds / 1000);
 		const hours = Math.floor(totalSeconds / 3600);
@@ -97,6 +118,7 @@
 			>
 				{elapsed}
 			</time>
+			<!-- Only hidden while undoing, so the height of the card doesn't change -->
 			<p
 				class={[
 					'flex items-center gap-1',
@@ -112,16 +134,18 @@
 				{/if}
 			</p>
 		</div>
+		<!-- TODO: Sale and Loss do the same thing for now, the choice is not saved yet -->
 		<div class="flex flex-wrap gap-2">
 			{#if status === 'undoable'}
 				<button
 					class={[
 						BUTTON,
 						SECONDARY,
-						'relative flex-1 overflow-hidden border-control-border active:opacity-70',
+						'relative flex-1 overflow-hidden active:opacity-70',
 					]}
 					onclick={undoRemoval}
 				>
+					<!-- Shows how much time for undo has passed -->
 					<span
 						class="absolute inset-0 origin-left animate-fill bg-accent-soft motion-reduce:[animation-timing-function:steps(5)]"
 						style:animation-duration="{UNDO_TIME}ms"
@@ -136,14 +160,14 @@
 					Sale
 				</button>
 				<button
-					class={[BUTTON, SECONDARY, 'border-control-border']}
+					class={[BUTTON, SECONDARY]}
 					aria-label="Cancel"
 					onclick={() => (status = 'onRoller')}
 				>
 					<img class="size-6" src="/images/close.svg" alt="" />
 				</button>
 				<button
-					class={[BUTTON, SECONDARY, 'flex-1 border-danger text-danger']}
+					class={[BUTTON, DANGER, 'flex-1']}
 					onclick={() => (status = 'undoable')}
 				>
 					Loss

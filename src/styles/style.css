@@ -22,7 +22,11 @@
 		U+2215, U+FEFF, U+FFFD;
 }
 
-/* Text colors have a contrast of at least 4.5:1 on every surface, --color-control-border at least 3:1 */
+/*
+ * Design tokens. Tailwind turns each one into classes, e.g. --color-accent into bg-accent and text-accent.
+ * Text colors have a contrast of at least 4.5:1 on every surface, --color-control-border at least 3:1.
+ * Icons in public/images can't read the tokens, so update their colors by hand.
+ */
 @theme {
 	--color-page: #e0f2fe;
 	--color-surface: #ffffff;
@@ -42,7 +46,8 @@
 
 	--font-sans: 'Google Sans', system-ui, sans-serif;
 
-	--animate-fill: fill 5s linear both;
+	/* Fills an element from left to right, the component sets the duration */
+	--animate-fill: fill linear both;
 
 	@keyframes fill {
 		from {
