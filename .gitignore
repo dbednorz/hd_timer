@@ -26,3 +26,9 @@ dist-ssr
 # Personal project plan and notes
 docs/PLAN.md
 /NOTE.md
+
+# Local database, see "Database" in docs/README.md
+src/db/*.db
+src/db/*.db-journal
+src/db/*.db-shm
+src/db/*.db-wal

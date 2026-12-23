@@ -6,10 +6,15 @@ Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlan
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org/) with npm. After cloning the repository, run:
+You need [Node.js](https://nodejs.org/) 22.13 or newer with npm. After cloning the repository, install the packages:
 
 ```sh
 npm install
+```
+
+Then [create the database](#database), it is not part of the repository. After that, start the app:
+
+```sh
 npm run dev
 ```
 
@@ -28,9 +33,75 @@ npm run dev
 | `src/App.svelte`  | Root component                            |
 | `src/components/` | Svelte components                         |
 | `src/ts/`         | TypeScript modules                        |
+| `src/db/`         | Database structure and the API            |
 | `src/styles/`     | Tailwind CSS setup and design tokens      |
 | `public/images/`  | Images, available in the app at `/images` |
 | `docs/`           | Project documentation                     |
+
+## Database
+
+The app keeps its data in a SQLite database at `src/db/hd_timer.db`. The file is ignored by git, because it changes with every sale and git could overwrite it with old data. Every device has its own copy.
+
+### Creating the database
+
+You need the [`sqlite3`](https://sqlite.org/cli.html) command. Run it in the project root to create the tables from `src/db/schema.sql`:
+
+```sh
+sqlite3 src/db/hd_timer.db < src/db/schema.sql
+```
+
+Then open the database with `sqlite3 src/db/hd_timer.db` and add the sausages that can be put on the roller:
+
+```sql
+INSERT INTO available_sausages (name, img) VALUES
+  ('Cheddar', '/images/cheddar.svg'),
+  ('Kabanos', '/images/kabanos.svg'),
+  ('Kolorowy pieprz', '/images/kolorowy-pieprz.svg'),
+  ('Mega kabanos', '/images/mega-kabanos.svg'),
+  ('Papryka', '/images/papryka.svg'),
+  ('Parowka', '/images/parowka.svg'),
+  ('Tyrolska', '/images/tyrolska.svg');
+```
+
+The app can't add sausages to the roller yet, so it starts empty. To see some cards, put every available sausage on it:
+
+```sql
+INSERT INTO roller_sausages (name, img, created_at)
+SELECT name, img, unixepoch() * 1000 FROM available_sausages;
+```
+
+### Tables
+
+All tables are `STRICT`, so SQLite rejects values of the wrong type. Every `id` is assigned automatically. The `created_at` and `deleted_at` columns are Unix time in milliseconds, the same format as `Date.now()`.
+
+`available_sausages`: sausages that can be put on the roller.
+
+| Column | Type      | Required    | Contents                                      |
+| ------ | --------- | ----------- | --------------------------------------------- |
+| `id`   | `INTEGER` | Primary key | Identifier                                    |
+| `name` | `TEXT`    | Yes         | Name shown on the card                        |
+| `img`  | `TEXT`    | Yes         | Path to the image, e.g. `/images/cheddar.svg` |
+
+`roller_sausages`: sausages on the roller right now, one row per card.
+
+| Column       | Type      | Required    | Contents                               |
+| ------------ | --------- | ----------- | -------------------------------------- |
+| `id`         | `INTEGER` | Primary key | Identifier                             |
+| `name`       | `TEXT`    | Yes         | Name shown on the card                 |
+| `img`        | `TEXT`    | Yes         | Path to the image                      |
+| `created_at` | `INTEGER` | Yes         | When the sausage was put on the roller |
+
+`sausage_history`: sausages that were sold or lost.
+
+| Column       | Type      | Required    | Contents                                                    |
+| ------------ | --------- | ----------- | ----------------------------------------------------------- |
+| `id`         | `INTEGER` | Primary key | Identifier                                                  |
+| `name`       | `TEXT`    | Yes         | Name of the sausage                                         |
+| `created_at` | `INTEGER` | No          | When it was put on the roller, `NULL` if it was never on it |
+| `deleted_at` | `INTEGER` | Yes         | When it was sold or lost                                    |
+| `state`      | `TEXT`    | Yes         | `sold` or `loss`, other values are rejected                 |
+
+When the structure changes, update `src/db/schema.sql` and this section too.
 
 ## Styling
 
