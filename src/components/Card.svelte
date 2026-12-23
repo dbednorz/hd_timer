@@ -2,9 +2,11 @@
 @component
 One sausage on the roller with a timer that counts up from `createdAt`.
 
-`Remove` asks for the reason (`Sale` or `Loss`). After that the removal can be undone for a few seconds, then the card disappears.
+`Remove` asks for the reason (`Sale` or `Loss`). After that the removal can be undone for a few seconds, then the card disappears and `onRemove` is called.
 -->
 <script lang="ts">
+	import type { RemovalState } from '../ts/api';
+
 	interface Props {
 		/** Name of the sausage */
 		title?: string;
@@ -12,6 +14,8 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 		image?: string;
 		/** When the sausage was put on the roller, Unix time in milliseconds */
 		createdAt: number;
+		/** Saves the removal, called when the time for undo ends. The card comes back if it fails */
+		onRemove: (state: RemovalState) => Promise<void>;
 	}
 
 	/**
@@ -24,7 +28,12 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 
 	const PLACEHOLDER = '/images/placeholder.svg';
 
-	let { title = 'Sausage', image = PLACEHOLDER, createdAt }: Props = $props();
+	let {
+		title = 'Sausage',
+		image = PLACEHOLDER,
+		createdAt,
+		onRemove,
+	}: Props = $props();
 
 	const OVERDUE_HOURS = 4;
 	const OVERDUE_AFTER = OVERDUE_HOURS * 60 * 60 * 1000; // in milliseconds
@@ -44,6 +53,7 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 	let now = $state(Date.now());
 	let status = $state<Status>('onRoller');
 	let imageFailed = $state(false);
+	let removalState: RemovalState = 'sold'; // set by `Sale` and `Loss`
 
 	const elapsed = $derived(formatTime(now - createdAt));
 	const overdue = $derived(now - createdAt >= OVERDUE_AFTER);
@@ -59,16 +69,28 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 		return () => clearInterval(interval);
 	});
 
-	// Hides the card when the time for undo ends
+	// Hides the card and saves the removal when the time for undo ends
 	$effect(() => {
 		if (status !== 'undoable') return;
 
-		const timeout = setTimeout(() => {
+		const timeout = setTimeout(async () => {
 			status = 'removed';
+
+			try {
+				await onRemove(removalState);
+			} catch (error) {
+				console.error(error);
+				undoRemoval();
+			}
 		}, UNDO_TIME);
 
 		return () => clearTimeout(timeout);
 	});
+
+	function startRemoval(state: RemovalState) {
+		removalState = state;
+		status = 'undoable';
+	}
 
 	/** Puts the sausage back. The start time didn't change, so the timer includes the time in between */
 	function undoRemoval() {
@@ -135,7 +157,6 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 				{/if}
 			</p>
 		</div>
-		<!-- TODO: Sale and Loss do the same thing for now, the choice is not saved yet -->
 		<div class="flex flex-wrap gap-2">
 			{#if status === 'undoable'}
 				<button
@@ -156,7 +177,7 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 			{:else if status === 'confirmingRemoval'}
 				<button
 					class={[BUTTON, PRIMARY, 'flex-1']}
-					onclick={() => (status = 'undoable')}
+					onclick={() => startRemoval('sold')}
 				>
 					Sale
 				</button>
@@ -169,7 +190,7 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 				</button>
 				<button
 					class={[BUTTON, DANGER, 'flex-1']}
-					onclick={() => (status = 'undoable')}
+					onclick={() => startRemoval('loss')}
 				>
 					Loss
 				</button>

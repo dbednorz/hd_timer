@@ -1,6 +1,10 @@
 <script lang="ts">
 	import Card from './components/Card.svelte';
-	import { getRollerSausages, type RollerSausage } from './ts/api';
+	import {
+		getRollerSausages,
+		removeSausage,
+		type RollerSausage,
+	} from './ts/api';
 
 	let sausages = $state<RollerSausage[]>([]);
 
@@ -22,6 +26,7 @@
 			title={sausage.name}
 			image={sausage.img}
 			createdAt={sausage.created_at}
+			onRemove={(state) => removeSausage(sausage, state)}
 		/>
 	{/each}
 </main>

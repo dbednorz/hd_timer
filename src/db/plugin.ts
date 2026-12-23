@@ -1,9 +1,17 @@
 /// <reference types="node" />
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { json } from 'node:stream/consumers';
 import type { Connect, Plugin } from 'vite';
 
 const DB_PATH = join(import.meta.dirname, 'hd_timer.db');
+
+interface HistorySausage {
+  name: string;
+  created_at: number | null; // null when the sausage was never on the roller
+  deleted_at: number;
+  state: 'sold' | 'loss';
+}
 
 // Runs in Node, not in the browser. Answers the requests sent by src/ts/api.ts.
 const handleRoller: Connect.NextHandleFunction = (req, res, next) => {
@@ -27,14 +35,90 @@ const handleRoller: Connect.NextHandleFunction = (req, res, next) => {
   }
 };
 
+const handleAvailable: Connect.NextHandleFunction = (req, res, next) => {
+  if (req.method !== 'GET') return next();
+
+  let db: DatabaseSync | undefined;
+
+  try {
+    db = new DatabaseSync(DB_PATH, { readOnly: true });
+    const sausages = db
+      .prepare('SELECT id, name, img FROM available_sausages')
+      .all();
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify(sausages));
+  } catch (error) {
+    next(error);
+  } finally {
+    db?.close();
+  }
+};
+
+// DELETE /api/roller/<id>
+const handleRemoval: Connect.NextHandleFunction = (req, res, next) => {
+  if (req.method !== 'DELETE') return next();
+
+  let db: DatabaseSync | undefined;
+
+  try {
+    const id = Number(req.url?.slice(1)); // Vite cuts off /api/roller, "/5" is left
+
+    db = new DatabaseSync(DB_PATH);
+    const { changes } = db
+      .prepare('DELETE FROM roller_sausages WHERE id = :id')
+      .run({ id });
+
+    res.statusCode = changes === 0 ? 404 : 204;
+    res.end();
+  } catch (error) {
+    next(error);
+  } finally {
+    db?.close();
+  }
+};
+
+// POST /api/history with { name, created_at, deleted_at, state } as JSON
+const handleAdd: Connect.NextHandleFunction = async (req, res, next) => {
+  if (req.method !== 'POST') return next();
+
+  // Other websites can't send this type without permission, so they can't add rows
+  if (!req.headers['content-type']?.startsWith('application/json')) {
+    res.statusCode = 415;
+    res.end();
+    return;
+  }
+
+  let db: DatabaseSync | undefined;
+
+  try {
+    const { name, created_at, deleted_at, state } = (await json(
+      req,
+    )) as HistorySausage;
+
+    db = new DatabaseSync(DB_PATH);
+    db.prepare(
+      'INSERT INTO sausage_history (name, created_at, deleted_at, state) VALUES (:name, :created_at, :deleted_at, :state)',
+    ).run({ name, created_at, deleted_at, state });
+
+    res.statusCode = 201;
+    res.end();
+  } catch (error) {
+    next(error);
+  } finally {
+    db?.close();
+  }
+};
+
 export function database(): Plugin {
   return {
     name: 'hd-timer-database',
     configureServer(server) {
       server.middlewares.use('/api/roller', handleRoller);
-    },
-    configurePreviewServer(server) {
-      server.middlewares.use('/api/roller', handleRoller);
+      server.middlewares.use('/api/roller', handleRemoval);
+      server.middlewares.use('/api/history', handleAdd);
+      server.middlewares.use('/api/avaliable', handleAvailable);
     },
   };
 }
