@@ -2,7 +2,7 @@
 
 > Early stage project. This README will grow along with it.
 
-Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/).
+Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS](https://tailwindcss.com/) and [Vite](https://vite.dev/).
 
 ## Getting started
 
@@ -28,7 +28,7 @@ npm run dev
 | `src/App.svelte`  | Root component                            |
 | `src/components/` | Svelte components                         |
 | `src/ts/`         | TypeScript modules                        |
-| `src/styles/`     | Global styles and design tokens           |
+| `src/styles/`     | Tailwind CSS setup and design tokens      |
 | `public/images/`  | Images, available in the app at `/images` |
 | `docs/`           | Project documentation                     |
 

@@ -13,6 +13,13 @@
 	const OVERDUE_HOURS = 4;
 	const OVERDUE_AFTER = OVERDUE_HOURS * 60 * 60 * 1000; // in milliseconds
 
+	const BUTTON =
+		'flex min-h-16 min-w-16 cursor-pointer touch-manipulation items-center justify-center rounded-xl border font-bold';
+	const PRIMARY =
+		'border-accent bg-accent text-on-accent hover:bg-accent-hover active:bg-accent-pressed';
+	const SECONDARY =
+		'bg-surface hover:bg-surface-hover active:bg-surface-pressed';
+
 	const id = $props.id();
 	const creationTime = Date.now();
 	let now = $state(creationTime);
@@ -76,23 +83,43 @@
 	}
 </script>
 
-<article class="card" aria-labelledby="{id}-title">
-	<h2 id="{id}-title">{title}</h2>
+<article
+	class="@container flex w-72 max-w-full flex-col gap-4 rounded-2xl border border-divider bg-surface p-6"
+	aria-labelledby="{id}-title"
+>
+	<h2 id="{id}-title" class="text-2xl/tight font-bold wrap-anywhere">
+		{title}
+	</h2>
 	<img
-		class={{ removed: removedAs }}
+		class={['h-24 w-full object-contain', { 'opacity-40': removedAs }]}
 		src={imageFailed ? PLACEHOLDER : image}
 		alt=""
 		onerror={() => (imageFailed = true)}
 	/>
-	<div class={['timer', { overdue, removed: removedAs }]}>
-		<time datetime="PT{Math.floor((now - creationTime) / 1000)}S">
+	<div
+		class={removedAs
+			? 'text-content-muted'
+			: overdue
+				? 'text-danger'
+				: 'text-success'}
+	>
+		<time
+			class="block text-[min(3rem,21cqi)]/tight font-bold tabular-nums"
+			datetime="PT{Math.floor((now - creationTime) / 1000)}S"
+		>
 			{elapsed}
 		</time>
-		<p role="status">
+		<p class="flex items-center gap-1" role="status">
 			{#if removedAs}
 				Removed as {removedAs}
 			{:else if overdue}
-				<svg viewBox="0 0 24 24" aria-hidden="true">
+				<svg
+					class="size-6 shrink-0 fill-none stroke-current stroke-2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
 					<path d="M12 3 22 20H2ZM12 10v4M12 17v.01" />
 				</svg>
 				Over {OVERDUE_HOURS} hours
@@ -101,168 +128,52 @@
 			{/if}
 		</p>
 	</div>
-	<div class="actions">
+	<div class="flex flex-wrap gap-2">
 		{#if removedAs}
-			<button bind:this={undoButton} onclick={undoRemoval}>Undo</button>
+			<button
+				class={[BUTTON, SECONDARY, 'flex-1 border-control-border']}
+				bind:this={undoButton}
+				onclick={undoRemoval}
+			>
+				Undo
+			</button>
 		{:else if confirmingRemoval}
-			<button class="primary" onclick={() => remove('sale')}>Sale</button>
+			<button
+				class={[BUTTON, PRIMARY, 'flex-1']}
+				onclick={() => remove('sale')}
+			>
+				Sale
+			</button>
 			<button
 				bind:this={cancelButton}
-				class="cancel"
+				class={[BUTTON, SECONDARY, 'border-control-border']}
 				aria-label="Cancel"
 				onclick={cancelRemoval}
 			>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
+				<svg
+					class="size-6 shrink-0 fill-none stroke-current stroke-2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					viewBox="0 0 24 24"
+					aria-hidden="true"
+				>
 					<path d="M6 6l12 12M18 6 6 18" />
 				</svg>
 			</button>
-			<button class="loss" onclick={() => remove('loss')}>Loss</button>
+			<button
+				class={[BUTTON, SECONDARY, 'flex-1 border-danger text-danger']}
+				onclick={() => remove('loss')}
+			>
+				Loss
+			</button>
 		{:else}
-			<button bind:this={removeButton} class="primary" onclick={startRemoval}>
+			<button
+				bind:this={removeButton}
+				class={[BUTTON, PRIMARY, 'flex-1']}
+				onclick={startRemoval}
+			>
 				Remove
 			</button>
 		{/if}
 	</div>
 </article>
-
-<style>
-	.card {
-		box-sizing: border-box;
-		width: 18rem;
-		max-width: 100%;
-		container-type: inline-size;
-		padding: var(--space-6);
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-4);
-		border: 1px solid var(--divider);
-		border-radius: var(--radius-card);
-		background-color: var(--surface);
-	}
-
-	h2,
-	p {
-		margin: 0;
-	}
-
-	h2 {
-		font-size: var(--font-size-title);
-		font-weight: 700;
-		line-height: 1.25;
-		overflow-wrap: anywhere;
-	}
-
-	img {
-		width: 100%;
-		height: 6rem;
-		object-fit: contain;
-	}
-
-	img.removed {
-		opacity: 0.4;
-	}
-
-	.timer {
-		color: var(--success);
-	}
-
-	.overdue {
-		color: var(--danger);
-	}
-
-	.timer.removed {
-		color: var(--text-2);
-	}
-
-	time {
-		display: block;
-		font-size: min(
-			var(--font-size-timer),
-			21cqi
-		); /* fits the card even with enlarged text */
-		font-weight: 700;
-		font-variant-numeric: tabular-nums;
-		line-height: 1.1;
-	}
-
-	p {
-		display: flex;
-		align-items: center;
-		gap: var(--space-1);
-	}
-
-	svg {
-		flex: none;
-		width: 1.5rem;
-		height: 1.5rem;
-		fill: none;
-		stroke: currentColor;
-		stroke-width: 2;
-		stroke-linecap: round;
-		stroke-linejoin: round;
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-	}
-
-	button {
-		flex: 1;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		min-width: var(--touch-target);
-		min-height: var(--touch-target);
-		padding: 0;
-		border: 1px solid var(--control-border);
-		border-radius: var(--radius-control);
-		background-color: var(--surface);
-		color: var(--text);
-		font: inherit;
-		font-weight: 700;
-		cursor: pointer;
-		touch-action: manipulation;
-	}
-
-	button:focus-visible {
-		outline: 3px solid var(--text);
-		outline-offset: 2px;
-	}
-
-	.primary {
-		border-color: var(--accent);
-		background-color: var(--accent);
-		color: var(--on-accent);
-	}
-
-	.cancel {
-		flex: none;
-		width: var(--touch-target);
-	}
-
-	.loss {
-		border-color: var(--danger);
-		color: var(--danger);
-	}
-
-	/* Touchscreens keep the hover style after a tap, so it's only for a mouse */
-	@media (hover: hover) {
-		button:hover {
-			background-color: var(--surface-hover);
-		}
-
-		.primary:hover {
-			background-color: var(--accent-hover);
-		}
-	}
-
-	button:active {
-		background-color: var(--surface-pressed);
-	}
-
-	.primary:active {
-		background-color: var(--accent-pressed);
-	}
-</style>
