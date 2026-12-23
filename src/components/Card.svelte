@@ -2,20 +2,23 @@
 	interface Props {
 		title?: string;
 		image?: string;
+		createdAt: number; // Unix time in milliseconds
 	}
 
-	let { title = 'Sausage', image = '/images/placeholder.svg' }: Props =
-		$props();
+	let {
+		title = 'Sausage',
+		image = '/images/placeholder.svg',
+		createdAt,
+	}: Props = $props();
 
 	const OVERDUE_AFTER = 4 * 60 * 60 * 1000; // 4 hours in milliseconds
 
-	const creationTime = Date.now();
-	let now = $state(creationTime);
+	let now = $state(Date.now());
 	let confirmingRemoval = $state(false); //Turns true when remove button is clicked. If confirmingRemoval is true buttons for loss and sale appear
 	let removed = $state(false);
 
-	const elapsed = $derived(formatTime(now - creationTime));
-	const overdue = $derived(now - creationTime >= OVERDUE_AFTER);
+	const elapsed = $derived(formatTime(now - createdAt));
+	const overdue = $derived(now - createdAt >= OVERDUE_AFTER);
 
 	$effect(() => {
 		if (removed) return;
@@ -90,6 +93,7 @@
 	.card {
 		box-sizing: border-box;
 		width: 240px;
+		margin: 5px;
 		aspect-ratio: 1;
 		padding: 20px;
 		display: flex;
