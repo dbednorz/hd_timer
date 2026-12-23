@@ -35,11 +35,20 @@
 	--color-accent: #0b6aa8;
 	--color-accent-hover: #095a8f;
 	--color-accent-pressed: #074a76;
+	--color-accent-soft: #a9d8f7;
 	--color-on-accent: #ffffff;
 	--color-success: #14602f;
 	--color-danger: #a31820;
 
 	--font-sans: 'Google Sans', system-ui, sans-serif;
+
+	--animate-fill: fill 5s linear both;
+
+	@keyframes fill {
+		from {
+			transform: scaleX(0);
+		}
+	}
 }
 
 @layer base {

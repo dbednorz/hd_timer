@@ -1,6 +1,4 @@
 <script lang="ts">
-	import { tick } from 'svelte';
-
 	interface Props {
 		title?: string;
 		image?: string;
@@ -12,6 +10,7 @@
 
 	const OVERDUE_HOURS = 4;
 	const OVERDUE_AFTER = OVERDUE_HOURS * 60 * 60 * 1000; // in milliseconds
+	const UNDO_TIME = 5000; // in milliseconds
 
 	const BUTTON =
 		'flex min-h-16 min-w-16 cursor-pointer touch-manipulation items-center justify-center rounded-xl border font-bold';
@@ -23,19 +22,16 @@
 	const id = $props.id();
 	const creationTime = Date.now();
 	let now = $state(creationTime);
-	let confirmingRemoval = $state(false); //Turns true when remove button is clicked. If confirmingRemoval is true buttons for loss and sale appear
+	let status = $state<
+		'onRoller' | 'confirmingRemoval' | 'undoable' | 'removed'
+	>('onRoller');
 	let imageFailed = $state(false);
-	let removedAs = $state<'sale' | 'loss' | null>(null);
-
-	let removeButton = $state<HTMLButtonElement>();
-	let cancelButton = $state<HTMLButtonElement>();
-	let undoButton = $state<HTMLButtonElement>();
 
 	const elapsed = $derived(formatTime(now - creationTime));
 	const overdue = $derived(now - creationTime >= OVERDUE_AFTER);
 
 	$effect(() => {
-		if (removedAs) return;
+		if (status === 'undoable' || status === 'removed') return;
 
 		const interval = setInterval(() => {
 			now = Date.now();
@@ -44,31 +40,19 @@
 		return () => clearInterval(interval);
 	});
 
-	// The clicked button disappears in each of these, so focus moves to the one that replaces it
-	async function startRemoval() {
-		confirmingRemoval = true;
-		await tick();
-		cancelButton?.focus();
-	}
+	$effect(() => {
+		if (status !== 'undoable') return;
 
-	async function cancelRemoval() {
-		confirmingRemoval = false;
-		await tick();
-		removeButton?.focus();
-	}
+		const timeout = setTimeout(() => {
+			status = 'removed';
+		}, UNDO_TIME);
 
-	async function remove(reason: 'sale' | 'loss') {
-		removedAs = reason;
-		confirmingRemoval = false;
-		await tick();
-		undoButton?.focus();
-	}
+		return () => clearTimeout(timeout);
+	});
 
-	async function undoRemoval() {
-		removedAs = null;
+	function undoRemoval() {
 		now = Date.now();
-		await tick();
-		removeButton?.focus();
+		status = 'onRoller';
 	}
 
 	function formatTime(milliseconds: number): string {
@@ -83,97 +67,95 @@
 	}
 </script>
 
-<article
-	class="@container flex w-72 max-w-full flex-col gap-4 rounded-2xl border border-divider bg-surface p-6"
-	aria-labelledby="{id}-title"
->
-	<h2 id="{id}-title" class="text-2xl/tight font-bold wrap-anywhere">
-		{title}
-	</h2>
-	<img
-		class={['h-24 w-full object-contain', { 'opacity-40': removedAs }]}
-		src={imageFailed ? PLACEHOLDER : image}
-		alt=""
-		onerror={() => (imageFailed = true)}
-	/>
-	<div
-		class={removedAs
-			? 'text-content-muted'
-			: overdue
-				? 'text-danger'
-				: 'text-success'}
+{#if status !== 'removed'}
+	<article
+		class="@container flex w-72 max-w-full flex-col gap-4 rounded-2xl border border-divider bg-surface p-6"
+		aria-labelledby="{id}-title"
 	>
-		<time
-			class="block text-[min(3rem,21cqi)]/tight font-bold tabular-nums"
-			datetime="PT{Math.floor((now - creationTime) / 1000)}S"
+		<h2 id="{id}-title" class="text-2xl/tight font-bold wrap-anywhere">
+			{title}
+		</h2>
+		<img
+			class={[
+				'h-24 w-full object-contain',
+				{ 'opacity-40': status === 'undoable' },
+			]}
+			src={imageFailed ? PLACEHOLDER : image}
+			alt=""
+			onerror={() => (imageFailed = true)}
+		/>
+		<div
+			class={status === 'undoable'
+				? 'text-content-muted'
+				: overdue
+					? 'text-danger'
+					: 'text-success'}
 		>
-			{elapsed}
-		</time>
-		<p class="flex items-center gap-1" role="status">
-			{#if removedAs}
-				Removed as {removedAs}
-			{:else if overdue}
-				<svg
-					class="size-6 shrink-0 fill-none stroke-current stroke-2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
+			<time
+				class="block text-[min(3rem,21cqi)]/tight font-bold tabular-nums"
+				datetime="PT{Math.floor((now - creationTime) / 1000)}S"
+			>
+				{elapsed}
+			</time>
+			<p
+				class={[
+					'flex items-center gap-1',
+					{ invisible: status === 'undoable' },
+				]}
+				role="status"
+			>
+				{#if overdue}
+					<img class="size-6" src="/images/warning.svg" alt="" />
+					Over {OVERDUE_HOURS} hours
+				{:else}
+					On the roller
+				{/if}
+			</p>
+		</div>
+		<div class="flex flex-wrap gap-2">
+			{#if status === 'undoable'}
+				<button
+					class={[
+						BUTTON,
+						SECONDARY,
+						'relative flex-1 overflow-hidden border-control-border active:opacity-70',
+					]}
+					onclick={undoRemoval}
 				>
-					<path d="M12 3 22 20H2ZM12 10v4M12 17v.01" />
-				</svg>
-				Over {OVERDUE_HOURS} hours
+					<span
+						class="absolute inset-0 origin-left animate-fill bg-accent-soft motion-reduce:[animation-timing-function:steps(5)]"
+						style:animation-duration="{UNDO_TIME}ms"
+					></span>
+					<span class="relative">Undo</span>
+				</button>
+			{:else if status === 'confirmingRemoval'}
+				<button
+					class={[BUTTON, PRIMARY, 'flex-1']}
+					onclick={() => (status = 'undoable')}
+				>
+					Sale
+				</button>
+				<button
+					class={[BUTTON, SECONDARY, 'border-control-border']}
+					aria-label="Cancel"
+					onclick={() => (status = 'onRoller')}
+				>
+					<img class="size-6" src="/images/close.svg" alt="" />
+				</button>
+				<button
+					class={[BUTTON, SECONDARY, 'flex-1 border-danger text-danger']}
+					onclick={() => (status = 'undoable')}
+				>
+					Loss
+				</button>
 			{:else}
-				On the roller
-			{/if}
-		</p>
-	</div>
-	<div class="flex flex-wrap gap-2">
-		{#if removedAs}
-			<button
-				class={[BUTTON, SECONDARY, 'flex-1 border-control-border']}
-				bind:this={undoButton}
-				onclick={undoRemoval}
-			>
-				Undo
-			</button>
-		{:else if confirmingRemoval}
-			<button
-				class={[BUTTON, PRIMARY, 'flex-1']}
-				onclick={() => remove('sale')}
-			>
-				Sale
-			</button>
-			<button
-				bind:this={cancelButton}
-				class={[BUTTON, SECONDARY, 'border-control-border']}
-				aria-label="Cancel"
-				onclick={cancelRemoval}
-			>
-				<svg
-					class="size-6 shrink-0 fill-none stroke-current stroke-2"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					viewBox="0 0 24 24"
-					aria-hidden="true"
+				<button
+					class={[BUTTON, PRIMARY, 'flex-1']}
+					onclick={() => (status = 'confirmingRemoval')}
 				>
-					<path d="M6 6l12 12M18 6 6 18" />
-				</svg>
-			</button>
-			<button
-				class={[BUTTON, SECONDARY, 'flex-1 border-danger text-danger']}
-				onclick={() => remove('loss')}
-			>
-				Loss
-			</button>
-		{:else}
-			<button
-				bind:this={removeButton}
-				class={[BUTTON, PRIMARY, 'flex-1']}
-				onclick={startRemoval}
-			>
-				Remove
-			</button>
-		{/if}
-	</div>
-</article>
+					Remove
+				</button>
+			{/if}
+		</div>
+	</article>
+{/if}
