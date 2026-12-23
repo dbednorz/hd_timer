@@ -1,6 +1,6 @@
 <!--
 @component
-One sausage on the roller with a timer that counts up from the moment the card is created.
+One sausage on the roller with a timer that counts up from `createdAt`.
 
 `Remove` asks for the reason (`Sale` or `Loss`). After that the removal can be undone for a few seconds, then the card disappears.
 -->
@@ -10,6 +10,8 @@ One sausage on the roller with a timer that counts up from the moment the card i
 		title?: string;
 		/** Path to the image, the placeholder is used when it's missing or fails to load */
 		image?: string;
+		/** When the sausage was put on the roller, Unix time in milliseconds */
+		createdAt: number;
 	}
 
 	/**
@@ -22,7 +24,7 @@ One sausage on the roller with a timer that counts up from the moment the card i
 
 	const PLACEHOLDER = '/images/placeholder.svg';
 
-	let { title = 'Sausage', image = PLACEHOLDER }: Props = $props();
+	let { title = 'Sausage', image = PLACEHOLDER, createdAt }: Props = $props();
 
 	const OVERDUE_HOURS = 4;
 	const OVERDUE_AFTER = OVERDUE_HOURS * 60 * 60 * 1000; // in milliseconds
@@ -39,13 +41,12 @@ One sausage on the roller with a timer that counts up from the moment the card i
 		'border-danger bg-surface text-danger hover:bg-surface-hover active:bg-surface-pressed';
 
 	const id = $props.id();
-	const creationTime = Date.now();
-	let now = $state(creationTime);
+	let now = $state(Date.now());
 	let status = $state<Status>('onRoller');
 	let imageFailed = $state(false);
 
-	const elapsed = $derived(formatTime(now - creationTime));
-	const overdue = $derived(now - creationTime >= OVERDUE_AFTER);
+	const elapsed = $derived(formatTime(now - createdAt));
+	const overdue = $derived(now - createdAt >= OVERDUE_AFTER);
 
 	// Updates the timer every second while the sausage is on the roller
 	$effect(() => {
@@ -114,7 +115,7 @@ One sausage on the roller with a timer that counts up from the moment the card i
 		>
 			<time
 				class="block text-[min(3rem,21cqi)]/tight font-bold tabular-nums"
-				datetime="PT{Math.floor((now - creationTime) / 1000)}S"
+				datetime="PT{Math.floor((now - createdAt) / 1000)}S"
 			>
 				{elapsed}
 			</time>
