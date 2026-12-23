@@ -1,5 +1,5 @@
--- Structure of db/hd_timer.db. Recreate an empty database with:
---   sqlite3 db/hd_timer.db < db/schema.sql
+-- Structure of src/db/hd_timer.db. Recreate an empty database with:
+--   sqlite3 src/db/hd_timer.db < src/db/schema.sql
 -- All *_at columns are Unix time in milliseconds, the same format as Date.now().
 
 -- Sausages that can be put on the roller. Changes rarely.
