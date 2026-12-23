@@ -46,11 +46,11 @@
 
 	--font-sans: 'Google Sans', system-ui, sans-serif;
 
-	/* Fills an element from left to right, the component sets the duration */
-	--animate-fill: fill linear both;
+	/* Shrinks an element to nothing. The component sets the duration and the side it shrinks to */
+	--animate-drain: drain linear both;
 
-	@keyframes fill {
-		from {
+	@keyframes drain {
+		to {
 			transform: scaleX(0);
 		}
 	}

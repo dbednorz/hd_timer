@@ -145,9 +145,9 @@ One sausage on the roller with a timer that counts up from the moment the card i
 					]}
 					onclick={undoRemoval}
 				>
-					<!-- Shows how much time for undo has passed -->
+					<!-- Shows how much time for undo is left -->
 					<span
-						class="absolute inset-0 origin-left animate-fill bg-accent-soft motion-reduce:[animation-timing-function:steps(5)]"
+						class="absolute inset-0 origin-right animate-drain bg-accent-soft motion-reduce:[animation-timing-function:steps(5)]"
 						style:animation-duration="{UNDO_TIME}ms"
 					></span>
 					<span class="relative">Undo</span>
