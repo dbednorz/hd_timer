@@ -4,10 +4,12 @@
 		image?: string;
 	}
 
-	let { title = 'Sausage', image = '/images/placeholder.svg' }: Props =
-		$props();
+	const PLACEHOLDER = '/images/placeholder.svg';
 
-	const OVERDUE_AFTER = 4 * 60 * 60 * 1000; // 4 hours in milliseconds
+	let { title = 'Sausage', image = PLACEHOLDER }: Props = $props();
+
+	const OVERDUE_HOURS = 4;
+	const OVERDUE_AFTER = OVERDUE_HOURS * 60 * 60 * 1000; // in milliseconds
 
 	const creationTime = Date.now();
 	let now = $state(creationTime);
@@ -42,21 +44,35 @@
 {#if !removed}
 	<article class="card">
 		<h2>{title}</h2>
-		<img src={image} alt={title} />
-		<time class={{ overdue }}>{elapsed}</time>
+		<img src={image} alt="" />
+		<div class={['timer', { overdue }]}>
+			<time>{elapsed}</time>
+			<p>
+				{#if overdue}
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 3 22 20H2ZM12 10v4M12 17v.01" />
+					</svg>
+					Over {OVERDUE_HOURS} hours
+				{:else}
+					On the roller
+				{/if}
+			</p>
+		</div>
 		<div class="actions">
 			{#if confirmingRemoval}
-				<button class="sale" onclick={() => (removed = true)}>Sale</button>
+				<button class="primary" onclick={() => (removed = true)}>Sale</button>
 				<button
 					class="cancel"
 					aria-label="Cancel"
 					onclick={() => (confirmingRemoval = false)}
 				>
-					✕
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M6 6l12 12M18 6 6 18" />
+					</svg>
 				</button>
 				<button class="loss" onclick={() => (removed = true)}>Loss</button>
 			{:else}
-				<button class="remove" onclick={() => (confirmingRemoval = true)}>
+				<button class="primary" onclick={() => (confirmingRemoval = true)}>
 					Remove
 				</button>
 			{/if}
@@ -65,107 +81,135 @@
 {/if}
 
 <style>
-	@font-face {
-		font-family: 'Google Sans';
-		font-weight: 400 700;
-		font-display: swap;
-		src: url('/fonts/GoogleSans-LatinExt.woff2') format('woff2');
-		unicode-range:
-			U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
-			U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
-			U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
-	}
-
-	@font-face {
-		font-family: 'Google Sans';
-		font-weight: 400 700;
-		font-display: swap;
-		src: url('/fonts/GoogleSans-Latin.woff2') format('woff2');
-		unicode-range:
-			U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
-			U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-			U+2212, U+2215, U+FEFF, U+FFFD;
-	}
-
 	.card {
 		box-sizing: border-box;
-		width: 240px;
-		aspect-ratio: 1;
-		padding: 20px;
+		width: 18rem;
+		max-width: 100%;
+		container-type: inline-size;
+		padding: var(--space-6);
 		display: flex;
 		flex-direction: column;
-		align-items: center;
-		justify-content: space-between;
-		gap: 12px;
-		border-radius: 16px;
-		background-color: #ffffff;
-		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-		color: #19191c;
-		font-family: 'Google Sans', sans-serif;
+		gap: var(--space-4);
+		border: 1px solid var(--divider);
+		border-radius: var(--radius-card);
+		background-color: var(--surface);
+	}
+
+	h2,
+	p {
+		margin: 0;
 	}
 
 	h2 {
-		margin: 0;
-		font-size: 20px;
-		font-weight: 300;
+		font-size: var(--font-size-title);
+		font-weight: 700;
+		line-height: 1.25;
+		overflow-wrap: anywhere;
 	}
 
 	img {
-		flex: 1;
-		max-width: 100%;
-		min-height: 0;
+		width: 100%;
+		height: 6rem;
 		object-fit: contain;
 	}
 
-	time {
-		font-family: 'JetBrains Mono', monospace;
-		font-size: 24px;
-		font-weight: 700;
-		color: #15803d;
+	.timer {
+		color: var(--success);
 	}
 
 	.overdue {
-		color: #ff0000;
+		color: var(--danger);
+	}
+
+	time {
+		display: block;
+		font-size: min(
+			var(--font-size-timer),
+			21cqi
+		); /* fits the card even with enlarged text */
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		line-height: 1.1;
+	}
+
+	p {
+		display: flex;
+		align-items: center;
+		gap: var(--space-1);
+	}
+
+	svg {
+		flex: none;
+		width: 1.5rem;
+		height: 1.5rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	.actions {
 		display: flex;
-		gap: 4px;
-		width: 164px;
+		flex-wrap: wrap;
+		gap: var(--space-2);
 	}
 
 	button {
-		height: 44px;
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-width: var(--touch-target);
+		min-height: var(--touch-target);
 		padding: 0;
-		border: none;
-		border-radius: 8px;
-		color: #ffffff;
-		font-family: inherit;
-		font-size: 13px;
+		border: 1px solid var(--control-border);
+		border-radius: var(--radius-control);
+		background-color: var(--surface);
+		color: var(--text);
+		font: inherit;
+		font-weight: 700;
 		cursor: pointer;
+		touch-action: manipulation;
 	}
 
-	/* Experiment with width of below buttons later. I can't tell if it's going to be a good fit for a touchscreen */
-	.remove {
-		flex: 1;
-		background-color: #19191c;
+	button:focus-visible {
+		outline: 3px solid var(--text);
+		outline-offset: 2px;
 	}
 
-	.sale,
-	.loss {
-		flex: 1;
-	}
-
-	.sale {
-		background-color: #15803d;
+	.primary {
+		border-color: var(--accent);
+		background-color: var(--accent);
+		color: var(--on-accent);
 	}
 
 	.cancel {
-		width: 24px;
-		background-color: #6b7280;
+		flex: none;
+		width: var(--touch-target);
 	}
 
 	.loss {
-		background-color: #dc2626;
+		border-color: var(--danger);
+		color: var(--danger);
+	}
+
+	/* Touchscreens keep the hover style after a tap, so it's only for a mouse */
+	@media (hover: hover) {
+		button:hover {
+			background-color: var(--surface-hover);
+		}
+
+		.primary:hover {
+			background-color: var(--accent-hover);
+		}
+	}
+
+	button:active {
+		background-color: var(--surface-pressed);
+	}
+
+	.primary:active {
+		background-color: var(--accent-pressed);
 	}
 </style>

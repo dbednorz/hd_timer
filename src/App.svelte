@@ -5,3 +5,9 @@
 <main>
 	<Card></Card>
 </main>
+
+<style>
+	main {
+		padding: var(--space-4);
+	}
+</style>

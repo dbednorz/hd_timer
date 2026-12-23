@@ -28,6 +28,7 @@ npm run dev
 | `src/App.svelte`  | Root component                            |
 | `src/components/` | Svelte components                         |
 | `src/ts/`         | TypeScript modules                        |
+| `src/styles/`     | Global styles and design tokens           |
 | `public/images/`  | Images, available in the app at `/images` |
 | `docs/`           | Project documentation                     |
 
