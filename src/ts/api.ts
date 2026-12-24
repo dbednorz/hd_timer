@@ -11,6 +11,8 @@ export interface AvailableSausage {
   img: string;
 }
 
+export const MAX_NAME_LENGTH = 20; // of an available sausage, in characters
+
 export type RemovalState = 'sold' | 'loss';
 
 export interface HistorySausage {
@@ -73,11 +75,17 @@ export async function addSausage(
   return response.json();
 }
 
-// Adds a new sausage to the ones that can be put on the roller.
+// Adds a new sausage to the ones that can be put on the roller. Throws an error if the name is too long.
 export async function addAvailableSausage(
   name: string,
   img: string,
 ): Promise<void> {
+  if (name.length > MAX_NAME_LENGTH) {
+    throw new Error(
+      `The name of the sausage is longer than ${MAX_NAME_LENGTH} characters`,
+    );
+  }
+
   const response = await fetch('/api/available', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

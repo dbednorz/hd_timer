@@ -2,10 +2,10 @@
 @component
 A dialog for adding a custom sausage to the ones that can be put on the roller. The parent opens it with `open()`.
 
-Closes when the sausage is saved. If saving fails, the dialog stays open and shows an error.
+Closes when the sausage is saved. If the name is too long or saving fails, the dialog stays open and shows an error.
 -->
 <script lang="ts">
-	import { addAvailableSausage } from '../ts/api';
+	import { addAvailableSausage, MAX_NAME_LENGTH } from '../ts/api';
 
 	// Every custom sausage gets this image for now
 	const PLACEHOLDER = '/images/placeholder.svg';
@@ -21,29 +21,41 @@ Closes when the sausage is saved. If saving fails, the dialog stays open and sho
 	const id = $props.id();
 	let dialog: HTMLDialogElement;
 	let name = $state('');
-	let failed = $state(false);
+	let errorMessage = $state(''); // shown when it isn't empty
 	let adding = false;
 
 	/** The name is only cleared after saving, so an accidental tap outside doesn't lose it */
 	export function open() {
-		failed = false;
+		errorMessage = '';
 		dialog.showModal();
+	}
+
+	/** Returns `false` if the name is longer than `MAX_NAME_LENGTH` */
+	function nameInBounds(name: string): boolean {
+		return name.length <= MAX_NAME_LENGTH;
 	}
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault(); // the browser would reload the page
 		if (adding) return; // a double tap would add the sausage twice
 
+		const trimmedName = name.trim();
+
+		if (!nameInBounds(trimmedName)) {
+			errorMessage = `The name can have up to ${MAX_NAME_LENGTH} characters`;
+			return;
+		}
+
 		adding = true;
-		failed = false;
+		errorMessage = '';
 
 		try {
-			await addAvailableSausage(name.trim(), PLACEHOLDER);
+			await addAvailableSausage(trimmedName, PLACEHOLDER);
 			name = '';
 			dialog.close();
 		} catch (error) {
 			console.error(error);
-			failed = true;
+			errorMessage = 'Could not add the sausage, try again';
 		} finally {
 			adding = false;
 		}
@@ -69,13 +81,13 @@ Closes when the sausage is saved. If saving fails, the dialog stays open and sho
 			<img class="size-6" src="/images/close.svg" alt="" />
 		</button>
 	</header>
-	{#if failed}
+	{#if errorMessage}
 		<p
 			class="flex items-center gap-1 border-b border-divider px-6 py-4 text-danger"
 			role="alert"
 		>
 			<img class="size-6" src="/images/warning.svg" alt="" />
-			Could not add the sausage, try again
+			{errorMessage}
 		</p>
 	{/if}
 	<form
