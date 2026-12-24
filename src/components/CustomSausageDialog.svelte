@@ -104,6 +104,7 @@ Closes when the sausage is saved. If the name is empty or too long, or saving fa
 				type="text"
 				autocomplete="off"
 				required
+				maxlength={MAX_NAME_LENGTH}
 				pattern=".*\S.*"
 				title="Enter the name of the sausage"
 			/>
