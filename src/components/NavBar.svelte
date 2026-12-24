@@ -1,8 +1,9 @@
 <!--
 @component
-The bar at the top of the page. `Sausages report` opens the report, `Add custom sausage` doesn't do anything yet.
+The bar at the top of the page. Each button opens its own dialog.
 -->
 <script lang="ts">
+	import CustomSausageDialog from './CustomSausageDialog.svelte';
 	import ReportDialog from './ReportDialog.svelte';
 
 	// Tailwind classes shared by the buttons, the same look as `SECONDARY` in Card.svelte
@@ -10,6 +11,7 @@ The bar at the top of the page. `Sausages report` opens the report, `Add custom 
 		'flex min-h-16 min-w-16 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-control-border bg-surface px-6 font-bold hover:bg-surface-hover active:bg-surface-pressed';
 
 	let report: ReportDialog;
+	let customSausage: CustomSausageDialog;
 </script>
 
 <header
@@ -21,8 +23,15 @@ The bar at the top of the page. `Sausages report` opens the report, `Add custom 
 		<button class={BUTTON} aria-haspopup="dialog" onclick={() => report.open()}>
 			Sausages report
 		</button>
-		<button class={BUTTON}>Add custom sausage</button>
+		<button
+			class={BUTTON}
+			aria-haspopup="dialog"
+			onclick={() => customSausage.open()}
+		>
+			Add custom sausage
+		</button>
 	</nav>
 </header>
 
 <ReportDialog bind:this={report} />
+<CustomSausageDialog bind:this={customSausage} />
