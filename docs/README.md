@@ -1,8 +1,16 @@
-# hd_timer
+# HD Timer
 
-> Early stage project. This README will grow along with it.
+A touchscreen app that shows how long each sausage has been on the roller and keeps a history of sales and losses.
 
 Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlang.org/), [Tailwind CSS](https://tailwindcss.com/) and [Vite](https://vite.dev/).
+
+## Features
+
+- **Timers:** every sausage on the roller has a card with a timer. After 4 hours it turns red and shows a warning.
+- **Adding sausages:** the plus card puts a sausage on the roller.
+- **Removing sausages:** `Remove` asks if it was a sale or a loss. This can be undone for 5 seconds, then it's saved to the history.
+- **Sausages report:** a table and a chart of sales and losses from the last 7 days, or from one of them.
+- **Custom sausages:** `Add custom sausage` adds a new sausage to the ones the plus card offers. It gets a placeholder image.
 
 ## Getting started
 
@@ -35,6 +43,7 @@ The API runs in Vite, so the app works with `npm run dev` and `npm run preview`.
 | `src/db/`         | Database, its structure and the API       |
 | `src/styles/`     | Tailwind CSS setup and design tokens      |
 | `public/images/`  | Images, available in the app at `/images` |
+| `public/fonts/`   | Fonts, available in the app at `/fonts`   |
 | `docs/`           | Project documentation                     |
 
 ## Database
@@ -115,6 +124,22 @@ The app is styled with Tailwind CSS classes directly in the components. Tailwind
 Colors, the font and animations are defined in the `@theme` block in `src/styles/style.css`. Use these tokens (e.g. `bg-accent`, `text-danger`) instead of raw color values. Spacing, font sizes and radii come from the default Tailwind scale.
 
 Icons are SVG files in `public/images/`. They can't read the tokens, so when a color changes, update it in the icons too.
+
+## Versioning
+
+Versions have the format `MAJOR.MINOR.PATCH`, e.g. `1.0.0`. Increase one of the numbers and set the ones after it to 0:
+
+| Number  | When to increase it                                                                              |
+| ------- | ------------------------------------------------------------------------------------------------ |
+| `MAJOR` | An update breaks something that worked before, e.g. an existing database has to be changed first |
+| `MINOR` | A feature was added and everything else still works                                              |
+| `PATCH` | Only bugs were fixed or small details changed                                                    |
+
+The version is saved in `package.json` and `package-lock.json`. This command updates both, use `major`, `minor` or `patch`:
+
+```sh
+npm version minor --no-git-tag-version
+```
 
 ## Commit convention
 
