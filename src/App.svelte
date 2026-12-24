@@ -1,8 +1,11 @@
 <script lang="ts">
+	import AddCard from './components/AddCard.svelte';
 	import Card from './components/Card.svelte';
 	import {
+		addSausage,
 		getRollerSausages,
 		removeSausage,
+		type AvailableSausage,
 		type RollerSausage,
 	} from './ts/api';
 
@@ -10,6 +13,11 @@
 
 	async function loadSausages() {
 		sausages = await getRollerSausages();
+	}
+
+	async function addToRoller(sausage: AvailableSausage) {
+		const added = await addSausage(sausage);
+		sausages.push(added);
 	}
 
 	loadSausages();
@@ -29,4 +37,5 @@
 			onRemove={(state) => removeSausage(sausage, state)}
 		/>
 	{/each}
+	<AddCard onAdd={addToRoller} />
 </main>

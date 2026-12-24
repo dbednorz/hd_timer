@@ -61,6 +61,11 @@
 		color-scheme: light;
 	}
 
+	/* The page behind an open dialog doesn't scroll */
+	:root:has(dialog:modal) {
+		overflow: hidden;
+	}
+
 	body {
 		@apply bg-page text-content;
 	}

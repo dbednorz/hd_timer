@@ -56,6 +56,53 @@ const handleAvailable: Connect.NextHandleFunction = (req, res, next) => {
   }
 };
 
+// POST /api/roller with { id } as JSON, the id of an available sausage. Answers with the new roller sausage
+const handleRollerAdd: Connect.NextHandleFunction = async (req, res, next) => {
+  if (req.method !== 'POST') return next();
+
+  // Other websites can't send this type without permission, so they can't add rows
+  if (!req.headers['content-type']?.startsWith('application/json')) {
+    res.statusCode = 415;
+    res.end();
+    return;
+  }
+
+  let db: DatabaseSync | undefined;
+
+  try {
+    const body = (await json(req).catch(() => null)) as { id?: unknown } | null;
+    const id = body?.id;
+
+    if (typeof id !== 'number' || !Number.isSafeInteger(id)) {
+      res.statusCode = 400;
+      res.end();
+      return;
+    }
+
+    db = new DatabaseSync(DB_PATH);
+    const sausage = db
+      .prepare(
+        'INSERT INTO roller_sausages (name, img, created_at) SELECT name, img, :created_at FROM available_sausages WHERE id = :id RETURNING id, img, name, created_at',
+      )
+      .get({ id, created_at: Date.now() });
+
+    // Nothing was added, because there is no available sausage with this id
+    if (!sausage) {
+      res.statusCode = 404;
+      res.end();
+      return;
+    }
+
+    res.statusCode = 201;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify(sausage));
+  } catch (error) {
+    next(error);
+  } finally {
+    db?.close();
+  }
+};
+
 // DELETE /api/roller/<id>
 const handleRemoval: Connect.NextHandleFunction = (req, res, next) => {
   if (req.method !== 'DELETE') return next();
@@ -116,6 +163,7 @@ export function database(): Plugin {
     name: 'hd-timer-database',
     configureServer(server) {
       server.middlewares.use('/api/roller', handleRoller);
+      server.middlewares.use('/api/roller', handleRollerAdd);
       server.middlewares.use('/api/roller', handleRemoval);
       server.middlewares.use('/api/history', handleAdd);
       server.middlewares.use('/api/available', handleAvailable);

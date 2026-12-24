@@ -63,7 +63,7 @@ INSERT INTO available_sausages (name, img) VALUES
   ('Tyrolska', '/images/tyrolska.svg');
 ```
 
-The app can't add sausages to the roller yet, so it starts empty. To see some cards, put every available sausage on it:
+The roller starts empty. Add sausages with the plus card in the app, or put every available sausage on it at once:
 
 ```sql
 INSERT INTO roller_sausages (name, img, created_at)
