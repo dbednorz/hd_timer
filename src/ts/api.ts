@@ -75,11 +75,16 @@ export async function addSausage(
   return response.json();
 }
 
-// Adds a new sausage to the ones that can be put on the roller. Throws an error if the name is too long.
+// Adds a new sausage to the ones that can be put on the roller. Throws an error if the name is empty or too long.
 export async function addAvailableSausage(
   name: string,
   img: string,
 ): Promise<void> {
+  // Also catches null and names with only spaces
+  if (!name?.trim()) {
+    throw new Error('The name of the sausage is empty');
+  }
+
   if (name.length > MAX_NAME_LENGTH) {
     throw new Error(
       `The name of the sausage is longer than ${MAX_NAME_LENGTH} characters`,

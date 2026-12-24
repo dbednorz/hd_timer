@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { json } from 'node:stream/consumers';
 import type { Connect, Plugin } from 'vite';
+import { MAX_NAME_LENGTH } from '../ts/api.ts'; // Node needs the extension
 
 const DB_PATH = join(import.meta.dirname, 'hd_timer.db');
 
@@ -11,11 +12,6 @@ interface HistorySausage {
   created_at: number | null; // null when the sausage was never on the roller
   deleted_at: number;
   state: 'sold' | 'loss';
-}
-
-interface AvailableSausage {
-  name: string;
-  img: string;
 }
 
 // Runs in Node, not in the browser. Answers the requests sent by src/ts/api.ts.
@@ -182,7 +178,7 @@ const handleAdd: Connect.NextHandleFunction = async (req, res, next) => {
   }
 };
 
-// POST /api/available with { name, img } as JSON
+// POST /api/available with { name, img } as JSON. Answers with 400 if the name is empty or too long
 const handleAvailableAdd: Connect.NextHandleFunction = async (
   req,
   res,
@@ -200,7 +196,18 @@ const handleAvailableAdd: Connect.NextHandleFunction = async (
   let db: DatabaseSync | undefined;
 
   try {
-    const { name, img } = (await json(req)) as AvailableSausage;
+    const body = await json(req).catch(() => null);
+    const { name, img } = (body ?? {}) as { name?: unknown; img: string };
+
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      name.length > MAX_NAME_LENGTH
+    ) {
+      res.statusCode = 400;
+      res.end();
+      return;
+    }
 
     db = new DatabaseSync(DB_PATH);
     db.prepare(

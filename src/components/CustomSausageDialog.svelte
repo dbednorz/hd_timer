@@ -2,7 +2,7 @@
 @component
 A dialog for adding a custom sausage to the ones that can be put on the roller. The parent opens it with `open()`.
 
-Closes when the sausage is saved. If the name is too long or saving fails, the dialog stays open and shows an error.
+Closes when the sausage is saved. If the name is empty or too long, or saving fails, the dialog stays open and shows an error.
 -->
 <script lang="ts">
 	import { addAvailableSausage, MAX_NAME_LENGTH } from '../ts/api';
@@ -30,9 +30,9 @@ Closes when the sausage is saved. If the name is too long or saving fails, the d
 		dialog.showModal();
 	}
 
-	/** Returns `false` if the name is longer than `MAX_NAME_LENGTH` */
+	/** Returns `false` if the name is empty or longer than `MAX_NAME_LENGTH` */
 	function nameInBounds(name: string): boolean {
-		return name.length <= MAX_NAME_LENGTH;
+		return name.length > 0 && name.length <= MAX_NAME_LENGTH;
 	}
 
 	async function submit(event: SubmitEvent) {
@@ -42,7 +42,7 @@ Closes when the sausage is saved. If the name is too long or saving fails, the d
 		const trimmedName = name.trim();
 
 		if (!nameInBounds(trimmedName)) {
-			errorMessage = `The name can have up to ${MAX_NAME_LENGTH} characters`;
+			errorMessage = `The name must have 1 to ${MAX_NAME_LENGTH} characters`;
 			return;
 		}
 
