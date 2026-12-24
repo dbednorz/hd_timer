@@ -27,6 +27,10 @@ dist-ssr
 docs/PLAN.md
 /NOTE.md
 
+# Instructions for AI agents
+/AGENTS.md
+/CLAUDE.md
+
 # Local database, see "Database" in docs/README.md
 src/db/*.db
 src/db/*.db-journal
