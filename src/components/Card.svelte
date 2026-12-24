@@ -38,6 +38,7 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 	const OVERDUE_HOURS = 4;
 	const OVERDUE_AFTER = OVERDUE_HOURS * 60 * 60 * 1000; // in milliseconds
 	const UNDO_TIME = 5000; // in milliseconds
+	const DISABLE_TIME = 500; // in milliseconds
 
 	// Tailwind classes shared by the buttons: BUTTON is the base, the others set the look
 	const BUTTON =
@@ -48,11 +49,13 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 		'border-control-border bg-surface hover:bg-surface-hover active:bg-surface-pressed';
 	const DANGER =
 		'border-danger bg-surface text-danger hover:bg-surface-hover active:bg-surface-pressed';
+	const DISABLED = 'disabled:pointer-events-none disabled:opacity-50';
 
 	const id = $props.id();
 	let now = $state(Date.now());
 	let status = $state<Status>('onRoller');
 	let imageFailed = $state(false);
+	let buttonsDisabled = $state(false); // `Sale`, `Loss` and cancel
 	let removalState: RemovalState = 'sold'; // set by `Sale` and `Loss`
 
 	const elapsed = $derived(formatTime(now - createdAt));
@@ -86,6 +89,22 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 
 		return () => clearTimeout(timeout);
 	});
+
+	/** Asks for the reason. The buttons are disabled at first, so a double tap on `Remove` doesn't press them */
+	function confirmRemoval() {
+		status = 'confirmingRemoval';
+		tempDisableButton(DISABLE_TIME);
+	}
+
+	/** Disables `Sale`, `Loss` and cancel for the given time in milliseconds */
+	function tempDisableButton(time: number) {
+		buttonsDisabled = true;
+
+		const interval = setInterval(() => {
+			buttonsDisabled = false;
+			clearInterval(interval); // only needs to run once
+		}, time);
+	}
 
 	function startRemoval(state: RemovalState) {
 		removalState = state;
@@ -176,29 +195,29 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 				</button>
 			{:else if status === 'confirmingRemoval'}
 				<button
-					class={[BUTTON, PRIMARY, 'flex-1']}
+					class={[BUTTON, DISABLED, PRIMARY, 'flex-1']}
+					disabled={buttonsDisabled}
 					onclick={() => startRemoval('sold')}
 				>
 					Sale
 				</button>
 				<button
-					class={[BUTTON, SECONDARY]}
+					class={[BUTTON, DISABLED, SECONDARY]}
 					aria-label="Cancel"
+					disabled={buttonsDisabled}
 					onclick={() => (status = 'onRoller')}
 				>
 					<img class="size-6" src="/images/close.svg" alt="" />
 				</button>
 				<button
-					class={[BUTTON, DANGER, 'flex-1']}
+					class={[BUTTON, DISABLED, DANGER, 'flex-1']}
+					disabled={buttonsDisabled}
 					onclick={() => startRemoval('loss')}
 				>
 					Loss
 				</button>
 			{:else}
-				<button
-					class={[BUTTON, PRIMARY, 'flex-1']}
-					onclick={() => (status = 'confirmingRemoval')}
-				>
+				<button class={[BUTTON, PRIMARY, 'flex-1']} onclick={confirmRemoval}>
 					Remove
 				</button>
 			{/if}
