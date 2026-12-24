@@ -13,6 +13,11 @@ interface HistorySausage {
   state: 'sold' | 'loss';
 }
 
+interface AvailableSausage {
+  name: string;
+  img: string;
+}
+
 // Runs in Node, not in the browser. Answers the requests sent by src/ts/api.ts.
 const handleRoller: Connect.NextHandleFunction = (req, res, next) => {
   if (req.method !== 'GET') return next();
@@ -177,6 +182,40 @@ const handleAdd: Connect.NextHandleFunction = async (req, res, next) => {
   }
 };
 
+// POST /api/available with { name, img } as JSON
+const handleAvailableAdd: Connect.NextHandleFunction = async (
+  req,
+  res,
+  next,
+) => {
+  if (req.method !== 'POST') return next();
+
+  // Other websites can't send this type without permission, so they can't add rows
+  if (!req.headers['content-type']?.startsWith('application/json')) {
+    res.statusCode = 415;
+    res.end();
+    return;
+  }
+
+  let db: DatabaseSync | undefined;
+
+  try {
+    const { name, img } = (await json(req)) as AvailableSausage;
+
+    db = new DatabaseSync(DB_PATH);
+    db.prepare(
+      'INSERT INTO available_sausages (name, img) VALUES (:name, :img)',
+    ).run({ name, img });
+
+    res.statusCode = 201;
+    res.end();
+  } catch (error) {
+    next(error);
+  } finally {
+    db?.close();
+  }
+};
+
 export function database(): Plugin {
   return {
     name: 'hd-timer-database',
@@ -187,6 +226,7 @@ export function database(): Plugin {
       server.middlewares.use('/api/history', handleHistory);
       server.middlewares.use('/api/history', handleAdd);
       server.middlewares.use('/api/available', handleAvailable);
+      server.middlewares.use('/api/available', handleAvailableAdd);
     },
   };
 }

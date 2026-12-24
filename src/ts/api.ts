@@ -73,6 +73,22 @@ export async function addSausage(
   return response.json();
 }
 
+// Adds a new sausage to the ones that can be put on the roller.
+export async function addAvailableSausage(
+  name: string,
+  img: string,
+): Promise<void> {
+  const response = await fetch('/api/available', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, img }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Could not add the available sausage (${response.status})`);
+  }
+}
+
 // Moves a sausage from the roller to the history.
 export async function removeSausage(
   sausage: RollerSausage,
