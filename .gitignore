@@ -31,8 +31,7 @@ docs/PLAN.md
 /AGENTS.md
 /CLAUDE.md
 
-# Local database, see "Database" in docs/README.md
-src/db/*.db
+# Temporary files of the database
 src/db/*.db-journal
 src/db/*.db-shm
 src/db/*.db-wal

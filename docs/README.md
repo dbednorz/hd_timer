@@ -6,17 +6,14 @@ Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlan
 
 ## Getting started
 
-You need [Node.js](https://nodejs.org/) 22.13 or newer with npm. After cloning the repository, install the packages:
+You need [Node.js](https://nodejs.org/) 22.13 or newer with npm. After cloning the repository, install the packages and start the app:
 
 ```sh
 npm install
-```
-
-Then [create the database](#database), it is not part of the repository. After that, start the app:
-
-```sh
 npm run dev
 ```
+
+The repository includes a [database](#database) with 7 sausages to choose from and an empty roller.
 
 | Command           | Description                                 |
 | ----------------- | ------------------------------------------- |
@@ -35,24 +32,37 @@ The API runs in Vite, so the app works with `npm run dev` and `npm run preview`.
 | `src/App.svelte`  | Root component                            |
 | `src/components/` | Svelte components                         |
 | `src/ts/`         | TypeScript modules                        |
-| `src/db/`         | Database structure and the API            |
+| `src/db/`         | Database, its structure and the API       |
 | `src/styles/`     | Tailwind CSS setup and design tokens      |
 | `public/images/`  | Images, available in the app at `/images` |
 | `docs/`           | Project documentation                     |
 
 ## Database
 
-The app keeps its data in a SQLite database at `src/db/hd_timer.db`. The file is ignored by git, because it changes with every sale and git could overwrite it with old data. Every device has its own copy.
+The app keeps its data in a SQLite database at `src/db/hd_timer.db`. The file is part of the repository, so the app works right after cloning. The committed version has the available sausages, but no sausages on the roller and no history.
 
-### Creating the database
+The app changes this file all the time, so git shows it as modified after the first sale. Keep in mind:
 
-You need the [`sqlite3`](https://sqlite.org/cli.html) command. Run it in the project root to create the tables from `src/db/schema.sql`:
+- Don't commit it together with other changes, unless the starting data should change.
+- Commands that discard or replace local changes, such as `git restore`, `git reset --hard` and `git stash`, also remove the saved sales. Copy the file outside the repository first.
+
+### Resetting the data
+
+Stop the app, then bring back the committed version. This removes everything that was saved since then:
+
+```sh
+git restore src/db/hd_timer.db
+```
+
+### Recreating the database
+
+This is only needed to build the file from scratch, e.g. after changing its structure. You need the [`sqlite3`](https://sqlite.org/cli.html) command. Move the old file out of the repository, then run this in the project root to create the tables from `src/db/schema.sql`:
 
 ```sh
 sqlite3 src/db/hd_timer.db < src/db/schema.sql
 ```
 
-Then open the database with `sqlite3 src/db/hd_timer.db` and add the sausages that can be put on the roller:
+Then open the database with `sqlite3 src/db/hd_timer.db` and add the sausages that can be put on the roller. `Add custom sausage` in the app can add more, but only here can they have their own image:
 
 ```sql
 INSERT INTO available_sausages (name, img) VALUES
@@ -63,13 +73,6 @@ INSERT INTO available_sausages (name, img) VALUES
   ('Papryka', '/images/papryka.svg'),
   ('Parowka', '/images/parowka.svg'),
   ('Tyrolska', '/images/tyrolska.svg');
-```
-
-The roller starts empty. Add sausages with the plus card in the app, or put every available sausage on it at once:
-
-```sql
-INSERT INTO roller_sausages (name, img, created_at)
-SELECT name, img, unixepoch() * 1000 FROM available_sausages;
 ```
 
 ### Tables
