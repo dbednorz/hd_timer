@@ -216,17 +216,26 @@ const handleAvailableAdd: Connect.NextHandleFunction = async (
   }
 };
 
+function addRoutes(middlewares: Connect.Server) {
+  middlewares.use('/api/roller', handleRoller);
+  middlewares.use('/api/roller', handleRollerAdd);
+  middlewares.use('/api/roller', handleRemoval);
+  middlewares.use('/api/history', handleHistory);
+  middlewares.use('/api/history', handleAdd);
+  middlewares.use('/api/available', handleAvailable);
+  middlewares.use('/api/available', handleAvailableAdd);
+}
+
 export function database(): Plugin {
   return {
     name: 'hd-timer-database',
+    // npm run dev
     configureServer(server) {
-      server.middlewares.use('/api/roller', handleRoller);
-      server.middlewares.use('/api/roller', handleRollerAdd);
-      server.middlewares.use('/api/roller', handleRemoval);
-      server.middlewares.use('/api/history', handleHistory);
-      server.middlewares.use('/api/history', handleAdd);
-      server.middlewares.use('/api/available', handleAvailable);
-      server.middlewares.use('/api/available', handleAvailableAdd);
+      addRoutes(server.middlewares);
+    },
+    // npm run preview
+    configurePreviewServer(server) {
+      addRoutes(server.middlewares);
     },
   };
 }

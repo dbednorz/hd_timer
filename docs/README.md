@@ -25,6 +25,8 @@ npm run dev
 | `npm run build`   | Type-check and build the project to `dist/` |
 | `npm run preview` | Preview the production build locally        |
 
+The API runs in Vite, so the app works with `npm run dev` and `npm run preview`. Both use the same database. The files in `dist/` don't include the API: on another web server the page opens, but it can't load or save sausages.
+
 ## Project structure
 
 | Path              | Contents                                  |
