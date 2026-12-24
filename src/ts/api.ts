@@ -13,6 +13,14 @@ export interface AvailableSausage {
 
 export type RemovalState = 'sold' | 'loss';
 
+export interface HistorySausage {
+  id: number;
+  name: string;
+  created_at: number | null; // null when the sausage was never on the roller
+  deleted_at: number;
+  state: RemovalState;
+}
+
 // Returns every sausage that is on the roller right now.
 export async function getRollerSausages(): Promise<RollerSausage[]> {
   const response = await fetch('/api/roller');
@@ -30,6 +38,17 @@ export async function getAvailableRollerSausages(): Promise<
   const response = await fetch('/api/available');
   if (!response.ok) {
     throw new Error('Could not load the available');
+  }
+
+  return response.json();
+}
+
+// Returns every sausage that was sold or lost.
+export async function getSausageHistory(): Promise<HistorySausage[]> {
+  const response = await fetch('/api/history');
+
+  if (!response.ok) {
+    throw new Error(`Could not load the sausage history (${response.status})`);
   }
 
   return response.json();

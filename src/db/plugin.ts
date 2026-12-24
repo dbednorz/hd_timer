@@ -56,6 +56,25 @@ const handleAvailable: Connect.NextHandleFunction = (req, res, next) => {
   }
 };
 
+const handleHistory: Connect.NextHandleFunction = (req, res, next) => {
+  if (req.method !== 'GET') return next();
+
+  let db: DatabaseSync | undefined;
+
+  try {
+    db = new DatabaseSync(DB_PATH, { readOnly: true });
+    const sausages = db.prepare('SELECT * FROM sausage_history').all();
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(JSON.stringify(sausages));
+  } catch (error) {
+    next(error);
+  } finally {
+    db?.close();
+  }
+};
+
 // POST /api/roller with { id } as JSON, the id of an available sausage. Answers with the new roller sausage
 const handleRollerAdd: Connect.NextHandleFunction = async (req, res, next) => {
   if (req.method !== 'POST') return next();
@@ -165,6 +184,7 @@ export function database(): Plugin {
       server.middlewares.use('/api/roller', handleRoller);
       server.middlewares.use('/api/roller', handleRollerAdd);
       server.middlewares.use('/api/roller', handleRemoval);
+      server.middlewares.use('/api/history', handleHistory);
       server.middlewares.use('/api/history', handleAdd);
       server.middlewares.use('/api/available', handleAvailable);
     },
