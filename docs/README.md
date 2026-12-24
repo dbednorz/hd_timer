@@ -29,13 +29,26 @@ The repository includes a [database](#database) with 7 sausages to choose from a
 | `npm run check`   | Type-check Svelte and TypeScript files      |
 | `npm run build`   | Type-check and build the project to `dist/` |
 | `npm run preview` | Preview the production build locally        |
+| `node server.ts`  | Serve the production build without Vite     |
 
-The API runs in Vite, so the app works with `npm run dev` and `npm run preview`. Both use the same database. The files in `dist/` don't include the API: on another web server the page opens, but it can't load or save sausages.
+The API works with `npm run dev`, `npm run preview` and `node server.ts`. All three use the same routes from `src/db/plugin.ts` and the same database. The files in `dist/` don't include the API: on another web server the page opens, but it can't load or save sausages.
+
+### Running the production build
+
+`server.ts` serves the files in `dist/` and the API at `http://localhost:3000`, only on this device. It needs Node.js 22.18 or newer, because older versions can't run TypeScript files directly. Build the app first, then start the server in the project root:
+
+```sh
+npm run build
+node server.ts
+```
+
+Restart the server after every build, because it reads the list of files in `dist/` only when it starts.
 
 ## Project structure
 
 | Path              | Contents                                  |
 | ----------------- | ----------------------------------------- |
+| `server.ts`       | Server for the production build           |
 | `src/main.ts`     | Entry point, mounts the app               |
 | `src/App.svelte`  | Root component                            |
 | `src/components/` | Svelte components                         |

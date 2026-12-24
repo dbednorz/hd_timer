@@ -216,7 +216,7 @@ const handleAvailableAdd: Connect.NextHandleFunction = async (
   }
 };
 
-function addRoutes(middlewares: Connect.Server) {
+export function addRoutes(middlewares: Connect.Server) {
   middlewares.use('/api/roller', handleRoller);
   middlewares.use('/api/roller', handleRollerAdd);
   middlewares.use('/api/roller', handleRemoval);
