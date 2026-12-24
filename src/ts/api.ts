@@ -5,6 +5,12 @@ export interface RollerSausage {
   created_at: number; // Unix time in milliseconds, same as Date.now()
 }
 
+export interface AvailableSausage {
+  id: number;
+  name: string;
+  img: string;
+}
+
 export type RemovalState = 'sold' | 'loss';
 
 // Returns every sausage that is on the roller right now.
@@ -18,7 +24,9 @@ export async function getRollerSausages(): Promise<RollerSausage[]> {
   return response.json();
 }
 
-export async function getAvailableRollerSausages(): Promise<RollerSausage[]> {
+export async function getAvailableRollerSausages(): Promise<
+  AvailableSausage[]
+> {
   const response = await fetch('/api/available');
   if (!response.ok) {
     throw new Error('Could not load the available');

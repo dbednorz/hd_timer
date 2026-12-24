@@ -118,7 +118,7 @@ export function database(): Plugin {
       server.middlewares.use('/api/roller', handleRoller);
       server.middlewares.use('/api/roller', handleRemoval);
       server.middlewares.use('/api/history', handleAdd);
-      server.middlewares.use('/api/avaliable', handleAvailable);
+      server.middlewares.use('/api/available', handleAvailable);
     },
   };
 }
