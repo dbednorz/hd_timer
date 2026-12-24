@@ -11,6 +11,7 @@ Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlan
 - **Removing sausages:** `Remove` asks if it was a sale or a loss. This can be undone for 5 seconds, then it's saved to the history.
 - **Sausages report:** a table and a chart of sales and losses from the last 7 days, or from one of them.
 - **Custom sausages:** `Add custom sausage` adds a new sausage to the ones the plus card offers. It gets a placeholder image.
+- **Losses:** `Loss` saves up to 100 lost sausages of one kind to the history at once, without putting them on the roller.
 
 ## Getting started
 

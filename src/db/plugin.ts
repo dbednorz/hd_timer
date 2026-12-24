@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { json } from 'node:stream/consumers';
 import type { Connect, Plugin } from 'vite';
-import { MAX_NAME_LENGTH } from '../ts/api.ts'; // Node needs the extension
+import { MAX_LOSS_AMOUNT, MAX_NAME_LENGTH } from '../ts/api.ts'; // Node needs the extension
 
 const DB_PATH = join(import.meta.dirname, 'hd_timer.db');
 
@@ -146,7 +146,7 @@ const handleRemoval: Connect.NextHandleFunction = (req, res, next) => {
   }
 };
 
-// POST /api/history with { name, created_at, deleted_at, state } as JSON
+// POST /api/history with { name, created_at, deleted_at, state, amount } as JSON. Adds one row for each sausage, 1 if there is no amount
 const handleAdd: Connect.NextHandleFunction = async (req, res, next) => {
   if (req.method !== 'POST') return next();
 
@@ -160,14 +160,36 @@ const handleAdd: Connect.NextHandleFunction = async (req, res, next) => {
   let db: DatabaseSync | undefined;
 
   try {
-    const { name, created_at, deleted_at, state } = (await json(
-      req,
-    )) as HistorySausage;
+    const {
+      name,
+      created_at,
+      deleted_at,
+      state,
+      amount = 1,
+    } = (await json(req)) as HistorySausage & { amount?: unknown };
+
+    if (
+      typeof amount !== 'number' ||
+      !Number.isInteger(amount) ||
+      amount < 1 ||
+      amount > MAX_LOSS_AMOUNT
+    ) {
+      res.statusCode = 400;
+      res.end();
+      return;
+    }
 
     db = new DatabaseSync(DB_PATH);
-    db.prepare(
+    const insert = db.prepare(
       'INSERT INTO sausage_history (name, created_at, deleted_at, state) VALUES (:name, :created_at, :deleted_at, :state)',
-    ).run({ name, created_at, deleted_at, state });
+    );
+
+    // If a row fails, closing the database without COMMIT discards the ones before it
+    db.exec('BEGIN IMMEDIATE');
+    for (let added = 0; added < amount; added++) {
+      insert.run({ name, created_at, deleted_at, state });
+    }
+    db.exec('COMMIT');
 
     res.statusCode = 201;
     res.end();

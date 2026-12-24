@@ -4,6 +4,7 @@ The bar at the top of the page. Each button opens its own dialog.
 -->
 <script lang="ts">
 	import CustomSausageDialog from './CustomSausageDialog.svelte';
+	import LossDialog from './LossDialog.svelte';
 	import ReportDialog from './ReportDialog.svelte';
 
 	// Tailwind classes shared by the buttons, the same look as `SECONDARY` in Card.svelte
@@ -12,6 +13,7 @@ The bar at the top of the page. Each button opens its own dialog.
 
 	let report: ReportDialog;
 	let customSausage: CustomSausageDialog;
+	let loss: LossDialog;
 </script>
 
 <header
@@ -30,8 +32,12 @@ The bar at the top of the page. Each button opens its own dialog.
 		>
 			Add custom sausage
 		</button>
+		<button class={BUTTON} aria-haspopup="dialog" onclick={() => loss.open()}>
+			Loss
+		</button>
 	</nav>
 </header>
 
 <ReportDialog bind:this={report} />
 <CustomSausageDialog bind:this={customSausage} />
+<LossDialog bind:this={loss} />

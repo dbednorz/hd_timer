@@ -13,6 +13,8 @@ export interface AvailableSausage {
 
 export const MAX_NAME_LENGTH = 20; // of an available sausage, in characters
 
+export const MAX_LOSS_AMOUNT = 5; // of sausages written off at once
+
 export type RemovalState = 'sold' | 'loss';
 
 export interface HistorySausage {
@@ -132,6 +134,30 @@ export async function removeSausage(
   if (!removed.ok) {
     throw new Error(
       `Could not remove the sausage from the roller (${removed.status})`,
+    );
+  }
+}
+
+// Saves lost sausages that were never on the roller to the history, one row for each. Either all of them are saved or none.
+export async function writeOffLosses(
+  name: string,
+  amount: number,
+): Promise<void> {
+  const response = await fetch('/api/history', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name,
+      created_at: null,
+      deleted_at: Date.now(),
+      state: 'loss' satisfies RemovalState,
+      amount,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Could not save the losses to the history (${response.status})`,
     );
   }
 }
