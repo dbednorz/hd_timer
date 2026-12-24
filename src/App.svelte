@@ -1,6 +1,7 @@
 <script lang="ts">
 	import AddCard from './components/AddCard.svelte';
 	import Card from './components/Card.svelte';
+	import NavBar from './components/NavBar.svelte';
 	import {
 		addSausage,
 		getRollerSausages,
@@ -22,6 +23,8 @@
 
 	loadSausages();
 </script>
+
+<NavBar />
 
 <!-- 18rem is the width of a card -->
 <main
