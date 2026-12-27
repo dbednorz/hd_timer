@@ -5,7 +5,7 @@ The last card on the page, with a plus sign. Opens a dialog with every sausage t
 Picking a sausage calls `onAdd` and closes the dialog. If adding fails, the dialog stays open and shows an error.
 -->
 <script lang="ts">
-	import { getAvailableRollerSausages, type AvailableSausage } from '../ts/api';
+	import { getAvailableRollerSausages, type AvailableSausage } from '../ts/api.ts';
 
 	interface Props {
 		/** Puts the picked sausage on the roller. An error is shown if it fails */

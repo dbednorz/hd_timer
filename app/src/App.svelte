@@ -8,7 +8,7 @@
 		removeSausage,
 		type AvailableSausage,
 		type RollerSausage,
-	} from './ts/api';
+	} from './ts/api.ts';
 
 	let sausages = $state<RollerSausage[]>([]);
 

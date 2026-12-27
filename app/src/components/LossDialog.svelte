@@ -10,7 +10,7 @@ Closes when the losses are saved to the history. If the amount is out of bounds 
 		MAX_LOSS_AMOUNT,
 		writeOffLosses,
 		type AvailableSausage,
-	} from '../ts/api';
+	} from '../ts/api.ts';
 
 	// Tailwind classes shared by the buttons: BUTTON is the base, the others set the look, the same as in Card.svelte
 	const BUTTON =

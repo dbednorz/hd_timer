@@ -5,7 +5,7 @@ One sausage on the roller with a timer that counts up from `createdAt`.
 `Remove` asks for the reason (`Sale` or `Loss`). After that the removal can be undone for a few seconds, then the card disappears and `onRemove` is called.
 -->
 <script lang="ts">
-	import type { RemovalState } from '../ts/api';
+	import type { RemovalState } from '../ts/api.ts';
 
 	interface Props {
 		/** Name of the sausage */

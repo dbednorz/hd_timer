@@ -7,7 +7,7 @@ A dialog with a table of the sausages that were sold or lost, and a chart with t
 		getSausageHistory,
 		type HistorySausage,
 		type RemovalState,
-	} from '../ts/api';
+	} from '../ts/api.ts';
 
 	// Always day.month.year and 24 hours, no matter the language of the device
 	const DATE_FORMAT = new Intl.DateTimeFormat('pl-PL', {

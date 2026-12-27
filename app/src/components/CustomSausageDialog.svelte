@@ -5,7 +5,7 @@ A dialog for adding a custom sausage to the ones that can be put on the roller. 
 Closes when the sausage is saved. If the name is empty or too long, or saving fails, the dialog stays open and shows an error.
 -->
 <script lang="ts">
-	import { addAvailableSausage, MAX_NAME_LENGTH } from '../ts/api';
+	import { addAvailableSausage, MAX_NAME_LENGTH } from '../ts/api.ts';
 
 	// Every custom sausage gets this image for now
 	const PLACEHOLDER = '/images/placeholder.svg';
