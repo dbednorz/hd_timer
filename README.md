@@ -7,7 +7,7 @@ Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlan
 The repository has two parts:
 
 - [`app/`](app): the app itself, with its server and database. It runs in the browser and works fully.
-- [`cordova/`](cordova): a [Cordova](https://cordova.apache.org/) project that packs the app for iOS. It builds and launches, but it [can't use the database yet](#known-problem-no-database).
+- [`cordova/`](cordova): a [Cordova](https://cordova.apache.org/) project that packs the app for iOS. It has its [own database](#database-on-the-device) on the device and doesn't need the server.
 
 ## Features
 
@@ -62,7 +62,7 @@ Restart the server after every build, because it reads the list of files in `app
 | `app/src/main.ts`     | Entry point, mounts the app                            |
 | `app/src/App.svelte`  | Root component                                         |
 | `app/src/components/` | Svelte components                                      |
-| `app/src/ts/`         | TypeScript modules, `api.ts` sends requests to the API |
+| `app/src/ts/`         | TypeScript modules, `api.ts` loads and stores the data |
 | `app/src/db/`         | Database, its structure and the API                    |
 | `app/src/styles/`     | Tailwind CSS setup and design tokens                   |
 | `app/public/images/`  | Images, available in the app at `/images`              |
@@ -106,25 +106,20 @@ cp -R dist ../cordova/www
 
 Don't edit the files in `cordova/www/` by hand, the next copy replaces them.
 
-### Known problem: no database
+### Database on the device
 
-The iOS app opens, but it can't load or save anything. The API runs in Node.js, and there is no Node.js server inside the iOS app.
+There is no Node.js server inside the iOS app, so it can't use the API. The functions in `app/src/ts/api.ts` check where the app runs: in a browser they send requests to the API, in the iOS app they call `app/src/ts/device-db.ts`. That file runs the SQL on the device with the [`cordova-sqlite-storage`](https://github.com/brody2consult/cordova-sqlite-storage) plugin, which `cordova prepare ios` installs.
 
-Requests such as `/api/roller` don't fail there. Cordova answers every path without a file extension with `index.html` and the status 200, so:
+The first start creates the tables and adds the same 7 sausages as in the repository. Keep in mind:
 
-- Loading the roller, the available sausages or the report fails, because the answer is HTML instead of JSON.
-- Saving looks successful, although nothing is saved. For example, `Add custom sausage` closes the dialog as if it worked. Don't use the iOS app for real sales until this is fixed.
-
-What is still missing:
-
-1. A place for the data on the device, e.g. a Cordova plugin for SQLite. No plugins are installed yet.
-2. A second version of the functions in `app/src/ts/api.ts` that uses this storage instead of `fetch`, with the same checks as `app/src/db/plugin.ts`.
-3. Creating the tables from `app/src/db/schema.sql` and adding the available sausages on the first start.
-4. Loading `cordova.js` in `index.html` and waiting for the `deviceready` event before using a plugin.
+- Every device has its own data. It isn't shared with other devices or with the app in the browser.
+- Deleting the app deletes its data too. The database is in the `Library` folder of the app, which is included in the backups of the device.
 
 ## Database
 
-The app keeps its data in a SQLite database at `app/src/db/hd_timer.db`. The file is part of the repository, so the app works right after cloning. The committed version has the available sausages, but no sausages on the roller and no history.
+In the browser, the app keeps its data in a SQLite database at `app/src/db/hd_timer.db`. The file is part of the repository, so the app works right after cloning. The committed version has the available sausages, but no sausages on the roller and no history.
+
+The rest of this section is about this file. The iOS app has [its own database](#database-on-the-device) with the same tables.
 
 The app changes this file all the time, so git shows it as modified after the first sale. Keep in mind:
 
@@ -191,7 +186,7 @@ All tables are `STRICT`, so SQLite rejects values of the wrong type. Every `id` 
 | `deleted_at` | `INTEGER` | Yes         | When it was sold or lost                                    |
 | `state`      | `TEXT`    | Yes         | `sold` or `loss`, other values are rejected                 |
 
-When the structure changes, update `app/src/db/schema.sql` and this section too.
+When the structure changes, update `app/src/db/schema.sql`, `SETUP` in `app/src/ts/device-db.ts` and this section too. `SETUP` only creates missing tables, so devices that already have the app also need a statement that changes the old ones.
 
 ## Styling
 
@@ -200,6 +195,45 @@ The app is styled with Tailwind CSS classes directly in the components. Tailwind
 Colors, the font and animations are defined in the `@theme` block in `app/src/styles/style.css`. Use these tokens (e.g. `bg-accent`, `text-danger`) instead of raw color values. Spacing, font sizes and radii come from the default Tailwind scale.
 
 Icons are SVG files in `app/public/images/`. They can't read the tokens, so when a color changes, update it in the icons too.
+
+## Unhandled errors
+
+Places in `app/src/components/` where something can go wrong without the user being told. Only this folder was reviewed, so `app/src/App.svelte` and `app/src/ts/api.ts` may already cover some of them. The links lead to the exact lines. Line numbers change with the code, so the function is named too. Remove an entry when it's fixed.
+
+### Errors that are never shown
+
+- **Removing a sausage fails.** If `onRemove` fails, the card comes back without a message and the error only goes to the console. This happens 5 seconds after the tap, so the user may think the sale or loss was saved.
+  - [`Card.svelte:84-87`](app/src/components/Card.svelte#L84-L87), `catch` in the `$effect` that saves the removal
+- **The removal is lost during the time for undo.** It's only saved when the 5 seconds end. If the app closes or the card is destroyed earlier, nothing is saved or reported.
+  - [`Card.svelte:79-90`](app/src/components/Card.svelte#L79-L90), `setTimeout` and its cleanup in the same `$effect`
+- **Saving fails after the dialog was closed.** The dialog can be closed while it's saving. The error is then set in a closed dialog, and `open()` clears it on the next opening.
+  - [`AddCard.svelte:65-67`](app/src/components/AddCard.svelte#L65-L67), `catch` in `pick()`, cleared in [line 35](app/src/components/AddCard.svelte#L35)
+  - [`LossDialog.svelte:82-84`](app/src/components/LossDialog.svelte#L82-L84), `catch` in `submit()`, cleared in [line 46](app/src/components/LossDialog.svelte#L46)
+  - [`CustomSausageDialog.svelte:56-58`](app/src/components/CustomSausageDialog.svelte#L56-L58), `catch` in `submit()`, cleared in [line 29](app/src/components/CustomSausageDialog.svelte#L29)
+- **Refreshing the list of sausages fails.** If a list was loaded before, it stays visible and nothing says that it may be outdated.
+  - [`AddCard.svelte:51`](app/src/components/AddCard.svelte#L51), `catch` in `loadSausages()`
+  - [`LossDialog.svelte:60`](app/src/components/LossDialog.svelte#L60), `catch` in `loadSausages()`
+
+### Requests that are slow or never finish
+
+- **Nothing shows that saving is in progress.** The buttons look the same and further taps are ignored. If the request never finishes, the user gets no feedback at all.
+  - [`AddCard.svelte:57`](app/src/components/AddCard.svelte#L57), `adding` in `pick()`
+  - [`LossDialog.svelte:66`](app/src/components/LossDialog.svelte#L66), `saving` in `submit()`
+  - [`CustomSausageDialog.svelte:40`](app/src/components/CustomSausageDialog.svelte#L40), `adding` in `submit()`
+- **Reloading the report never finishes.** The old table stays visible and looks like a current one. A reload that fails does show an error.
+  - [`ReportDialog.svelte:82-87`](app/src/components/ReportDialog.svelte#L82-L87), `loadHistory()`
+
+### Unexpected data
+
+These are less likely, because they need invalid or missing data.
+
+- **Invalid date in the report.** `format()` throws an error while the table is rendered, outside the `try` in `loadHistory()`, so `Could not load the report` isn't shown.
+  - [`ReportDialog.svelte:61`](app/src/components/ReportDialog.svelte#L61), `shownSausages`
+  - [`ReportDialog.svelte:105`](app/src/components/ReportDialog.svelte#L105), `formatDate()`
+- **Invalid `createdAt` of a card.** The timer shows `NaN:NaN:NaN`, but the card stays green with `On the roller` and never becomes overdue.
+  - [`Card.svelte:61-62`](app/src/components/Card.svelte#L61-L62), `elapsed` and `overdue`
+- **Empty list of sausages.** The list to choose from is empty without an explanation. `AddCard.svelte` shows `There are no sausages to add` in the same case.
+  - [`LossDialog.svelte:138-143`](app/src/components/LossDialog.svelte#L138-L143), `<select>`
 
 ## Versioning
 

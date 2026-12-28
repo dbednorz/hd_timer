@@ -1,3 +1,14 @@
+import {
+  insertAvailableSausage,
+  insertLosses,
+  insertRollerSausage,
+  isIosApp,
+  moveToHistory,
+  selectAvailableSausages,
+  selectRollerSausages,
+  selectSausageHistory,
+} from './device-db.ts'; // Node needs the extension
+
 export interface RollerSausage {
   id: number;
   img: string;
@@ -27,6 +38,8 @@ export interface HistorySausage {
 
 // Returns every sausage that is on the roller right now.
 export async function getRollerSausages(): Promise<RollerSausage[]> {
+  if (isIosApp()) return selectRollerSausages();
+
   const response = await fetch('/api/roller');
 
   if (!response.ok) {
@@ -39,6 +52,8 @@ export async function getRollerSausages(): Promise<RollerSausage[]> {
 export async function getAvailableRollerSausages(): Promise<
   AvailableSausage[]
 > {
+  if (isIosApp()) return selectAvailableSausages();
+
   const response = await fetch('/api/available');
   if (!response.ok) {
     throw new Error('Could not load the available');
@@ -49,6 +64,8 @@ export async function getAvailableRollerSausages(): Promise<
 
 // Returns every sausage that was sold or lost.
 export async function getSausageHistory(): Promise<HistorySausage[]> {
+  if (isIosApp()) return selectSausageHistory();
+
   const response = await fetch('/api/history');
 
   if (!response.ok) {
@@ -62,6 +79,8 @@ export async function getSausageHistory(): Promise<HistorySausage[]> {
 export async function addSausage(
   sausage: AvailableSausage,
 ): Promise<RollerSausage> {
+  if (isIosApp()) return insertRollerSausage(sausage.id);
+
   const response = await fetch('/api/roller', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -93,6 +112,8 @@ export async function addAvailableSausage(
     );
   }
 
+  if (isIosApp()) return insertAvailableSausage(name, img);
+
   const response = await fetch('/api/available', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -109,6 +130,8 @@ export async function removeSausage(
   sausage: RollerSausage,
   state: RemovalState,
 ): Promise<void> {
+  if (isIosApp()) return moveToHistory(sausage, state);
+
   // The history goes first: if a request fails, the sausage stays on the roller instead of getting lost
   const added = await fetch('/api/history', {
     method: 'POST',
@@ -143,6 +166,12 @@ export async function writeOffLosses(
   name: string,
   amount: number,
 ): Promise<void> {
+  if (!Number.isInteger(amount) || amount < 1 || amount > MAX_LOSS_AMOUNT) {
+    throw new Error(`The amount must be from 1 to ${MAX_LOSS_AMOUNT}`);
+  }
+
+  if (isIosApp()) return insertLosses(name, amount);
+
   const response = await fetch('/api/history', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
