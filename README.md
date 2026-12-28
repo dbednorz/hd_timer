@@ -235,6 +235,43 @@ These are less likely, because they need invalid or missing data.
 - **Empty list of sausages.** The list to choose from is empty without an explanation. `AddCard.svelte` shows `There are no sausages to add` in the same case.
   - [`LossDialog.svelte:138-143`](app/src/components/LossDialog.svelte#L138-L143), `<select>`
 
+## Planned work
+
+Bigger tasks that aren't started yet. Remove an entry when it's done.
+
+### Android version
+
+The app also has to run on Android. The Cordova project only has the iOS platform for now. The `cordova-sqlite-storage` plugin supports Android too, but this app was never tested there. What is known so far:
+
+- `isIosApp()` in `app/src/ts/device-db.ts` recognizes the app by the address `app://localhost`. Cordova uses `https://localhost` on Android by default, so the app would send requests to the API there instead of using the database on the device.
+- The tables are `STRICT` and adding to the roller uses `RETURNING`. Check that the version of SQLite on Android supports both.
+- The building steps and the backups of the device have to be checked and described for Android separately.
+
+### Testing the data
+
+The app needs much more testing before it's used for real sales, also on real devices and not only in the simulator. The tests should answer these questions:
+
+- **How does the data behave?** For example after many sales, after weeks of use, when the time on the device changes and after an update of the app.
+- **When can data be lost?** For example when the app is closed or crashes while saving, the battery runs out, the storage is full, or the app is deleted. One case is already known: a removal is lost if the app closes during the 5 seconds for undo, see [Unhandled errors](#unhandled-errors).
+- **How likely is each loss?** Repeat every case many times and write down how often data was lost and how much. There are no measurements yet.
+
+### Remote backup
+
+The iOS app keeps its data only on the device. If the device fails, everything since its last backup is lost, or all of it if there was no backup. Consider a copy of the data outside the device. To decide:
+
+- Where the copy is kept and who can access it.
+- How often it's made, which is also how much data can be lost at most.
+- What happens without an internet connection.
+- How the data is restored on a new device. Test this too, not only making the copy.
+
+### Documentation
+
+Improve the documentation: describe the Android version, the results of the tests and how to restore a backup when they are ready, and check that the existing sections still match the code.
+
+### Function names in `snake_case`
+
+Use `snake_case` for the names of all functions, e.g. `get_roller_sausages` instead of `getRollerSausages`. Most of them use `camelCase` now. Names that come from the browser, Node.js, Svelte, Vite or the plugin, such as `addEventListener` or `executeSql`, have to stay as they are. Rename the functions in a separate commit and update their names in this file too.
+
 ## Versioning
 
 Versions have the format `MAJOR.MINOR.PATCH`, e.g. `1.0.0`. Increase one of the numbers and set the ones after it to 0:
