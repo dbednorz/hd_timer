@@ -1,4 +1,4 @@
-// Database of the iOS app. There is no server there, so the SQL runs on the device through cordova-sqlite-storage.
+// Database of the iOS and Android apps. There is no server there, so the SQL runs on the device through cordova-sqlite-storage.
 // api.ts is also loaded by Node, so nothing here can use the browser or the plugin before a function is called.
 import type {
   AvailableSausage,
@@ -98,7 +98,12 @@ export function isIosApp(): boolean {
   return location.protocol === 'app:';
 }
 
-// cordova.js exists only in the iOS app, so it's loaded here instead of in index.html
+// Checks if this is an Android app. Cordova serves it from https://localhost, so a website served over HTTPS would match too.
+export function is_android_app(): boolean {
+  return location.protocol === 'https:';
+}
+
+// cordova.js exists only in the iOS and Android apps, so it's loaded here instead of in index.html
 function loadPlugin(): Promise<void> {
   return new Promise((resolve, reject) => {
     if (window.sqlitePlugin) return resolve();
@@ -120,7 +125,7 @@ async function openDatabase(): Promise<SQLiteDatabase> {
       return reject(new Error('cordova-sqlite-storage is not installed'));
     }
 
-    // Library is included in the backups of the device
+    // Library is included in the backups of an iOS device. Android ignores this location.
     window.sqlitePlugin.openDatabase(
       { name: 'hd_timer.db', iosDatabaseLocation: 'Library' },
       resolve,

@@ -7,7 +7,7 @@ Built with [Svelte](https://svelte.dev/), [TypeScript](https://www.typescriptlan
 The repository has two parts:
 
 - [`app/`](app): the app itself, with its server and database. It runs in the browser and works fully.
-- [`cordova/`](cordova): a [Cordova](https://cordova.apache.org/) project that packs the app for iOS. It has its [own database](#database-on-the-device) on the device and doesn't need the server.
+- [`cordova/`](cordova): a [Cordova](https://cordova.apache.org/) project that packs the app for iOS and Android. It has its [own database](#database-on-the-device) on the device and doesn't need the server.
 
 ## Features
 
@@ -67,15 +67,17 @@ Restart the server after every build, because it reads the list of files in `app
 | `app/src/styles/`     | Tailwind CSS setup and design tokens                   |
 | `app/public/images/`  | Images, available in the app at `/images`              |
 | `app/public/fonts/`   | Fonts, available in the app at `/fonts`                |
-| `cordova/`            | Cordova project for iOS                                |
-| `cordova/config.xml`  | Name, identifier, version and settings of the iOS app  |
-| `cordova/www/`        | Copy of `app/dist/` that Cordova puts in the iOS app   |
+| `cordova/`            | Cordova project for iOS and Android                    |
+| `cordova/config.xml`  | Name, identifier, version and settings of both apps    |
+| `cordova/www/`        | Copy of `app/dist/` that Cordova puts in both apps     |
 
-These folders are created by the tools and aren't in the repository: `node_modules/` in both parts, `app/dist/` and `cordova/platforms/`, which has the Xcode project.
+These folders are created by the tools and aren't in the repository: `node_modules/` in both parts, `app/dist/`, `cordova/platforms/`, which has the Xcode and Android projects, and `cordova/plugins/`.
 
-## iOS app
+## iOS and Android apps
 
-### Building
+Both apps are built from the same Cordova project and the same web files.
+
+### Building for iOS
 
 You need a Mac with [Xcode](https://developer.apple.com/xcode/) and the Cordova command, which `npm install -g cordova` installs. Last checked with Cordova 13.0.0, `cordova-ios` 8.2.0 and Xcode 27.3.
 
@@ -94,6 +96,58 @@ Then use these commands in `cordova/`:
 | `cordova build ios`   | Build the app for the simulator            |
 | `cordova emulate ios` | Build the app and open it in the simulator |
 
+So far the iOS app was only tested in the simulator.
+
+### Building for Android
+
+You need the Cordova command, the same as for iOS, and:
+
+- JDK 17, e.g. `brew install openjdk@17`. The JDK 25 included in Android Studio is too new for the version of Gradle that Cordova uses.
+- The Android SDK with the platform and build tools 36, which [Android Studio](https://developer.android.com/studio) can install.
+- [Gradle](https://gradle.org/install/). Cordova only uses it to download the version that the project needs.
+
+Last checked on a Mac with Cordova 13.0.0, `cordova-android` 15.1.0, JDK 17.0.21 and Gradle 9.6.0.
+
+Cordova finds the JDK and the SDK through these variables. The paths are for a Mac with Homebrew. Add them to `~/.zshrc` to keep them for every terminal:
+
+```sh
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME=~/Library/Android/sdk
+```
+
+After cloning the repository, install the packages and create the Android project:
+
+```sh
+cd cordova
+npm install
+cordova prepare android
+```
+
+Then use these commands in `cordova/`:
+
+| Command                                                | Description                               |
+| ------------------------------------------------------ | ----------------------------------------- |
+| `cordova build android`                                | Build an APK for testing                  |
+| `cordova build android --release -- --packageType=apk` | Build the release APK, which isn't signed |
+
+The files are saved in `cordova/platforms/android/app/build/outputs/apk/`. Without `--packageType=apk` the release is an AAB file, which is only for Google Play and can't be installed directly.
+
+### Signing the Android release
+
+Android only installs signed apps. The APK for testing is signed automatically, the release has to be signed by hand. Create a key once, outside the repository:
+
+```sh
+"$JAVA_HOME/bin/keytool" -genkeypair -keystore ~/hd-timer.keystore -alias hd-timer -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Then sign every release with it. Run this in `cordova/`, the signed app is saved as `~/hd-timer.apk`:
+
+```sh
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" sign --ks ~/hd-timer.keystore --out ~/hd-timer.apk platforms/android/app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+Keep a copy of the key and its password, and never commit them. Android only installs an update signed with the same key. Without it the old app has to be deleted first, together with its data.
+
 ### Updating the web files
 
 Cordova doesn't build the Svelte app, it only packs the files from `cordova/www/`. After every change in `app/`, build the app and replace the copy. Run this in `app/`:
@@ -108,18 +162,21 @@ Don't edit the files in `cordova/www/` by hand, the next copy replaces them.
 
 ### Database on the device
 
-There is no Node.js server inside the iOS app, so it can't use the API. The functions in `app/src/ts/api.ts` check where the app runs: in a browser they send requests to the API, in the iOS app they call `app/src/ts/device-db.ts`. That file runs the SQL on the device with the [`cordova-sqlite-storage`](https://github.com/brody2consult/cordova-sqlite-storage) plugin, which `cordova prepare ios` installs.
+There is no Node.js server inside the iOS and Android apps, so they can't use the API. The functions in `app/src/ts/api.ts` check where the app runs: in a browser they send requests to the API, in the iOS and Android apps they call `app/src/ts/device-db.ts`. That file runs the SQL on the device with the [`cordova-sqlite-storage`](https://github.com/brody2consult/cordova-sqlite-storage) plugin, which `cordova prepare` installs.
+
+The apps are recognized by the protocol of the page: `app:` on iOS and `https:` on Android, where Cordova uses `https://localhost`. A website served over HTTPS would be taken for the Android app and couldn't load or save anything. Change `is_android_app()` in `app/src/ts/device-db.ts` before serving the browser version over HTTPS.
 
 The first start creates the tables and adds the same 7 sausages as in the repository. Keep in mind:
 
 - Every device has its own data. It isn't shared with other devices or with the app in the browser.
-- Deleting the app deletes its data too. The database is in the `Library` folder of the app, which is included in the backups of the device.
+- Deleting the app deletes its data too.
+- On iOS the database is in the `Library` folder of the app, which is included in the backups of the device. On Android it's in the private folder of the app. The project doesn't change the default backup settings of Android, and restoring a backup wasn't tested on either system.
 
 ## Database
 
 In the browser, the app keeps its data in a SQLite database at `app/src/db/hd_timer.db`. The file is part of the repository, so the app works right after cloning. The committed version has the available sausages, but no sausages on the roller and no history.
 
-The rest of this section is about this file. The iOS app has [its own database](#database-on-the-device) with the same tables.
+The rest of this section is about this file. The iOS and Android apps have [their own database](#database-on-the-device) with the same tables.
 
 The app changes this file all the time, so git shows it as modified after the first sale. Keep in mind:
 
@@ -237,19 +294,18 @@ These are less likely, because they need invalid or missing data.
 
 ## Planned work
 
-Bigger tasks that aren't started yet. Remove an entry when it's done.
-
-### Android version
-
-The app also has to run on Android. The Cordova project only has the iOS platform for now. The `cordova-sqlite-storage` plugin supports Android too, but this app was never tested there. What is known so far:
-
-- `isIosApp()` in `app/src/ts/device-db.ts` recognizes the app by the address `app://localhost`. Cordova uses `https://localhost` on Android by default, so the app would send requests to the API there instead of using the database on the device.
-- The tables are `STRICT` and adding to the roller uses `RETURNING`. Check that the version of SQLite on Android supports both.
-- The building steps and the backups of the device have to be checked and described for Android separately.
+Bigger tasks that aren't finished yet. Remove an entry when it's done.
 
 ### Testing the data
 
-The app needs much more testing before it's used for real sales, also on real devices and not only in the simulator. The tests should answer these questions:
+The app needs much more testing before it's used for real sales, also on real devices. Tested so far:
+
+| System  | Tested on                            | Result                                                        |
+| ------- | ------------------------------------ | ------------------------------------------------------------- |
+| Android | A phone, but not a tablet            | The data is kept after restarting the app and the whole phone |
+| iOS     | The simulator, but not a real device | The app builds and works                                      |
+
+More tests should answer these questions:
 
 - **How does the data behave?** For example after many sales, after weeks of use, when the time on the device changes and after an update of the app.
 - **When can data be lost?** For example when the app is closed or crashes while saving, the battery runs out, the storage is full, or the app is deleted. One case is already known: a removal is lost if the app closes during the 5 seconds for undo, see [Unhandled errors](#unhandled-errors).
@@ -257,7 +313,7 @@ The app needs much more testing before it's used for real sales, also on real de
 
 ### Remote backup
 
-The iOS app keeps its data only on the device. If the device fails, everything since its last backup is lost, or all of it if there was no backup. Consider a copy of the data outside the device. To decide:
+The iOS and Android apps keep their data only on the device. If the device fails, everything since its last backup is lost, or all of it if there was no backup. Consider a copy of the data outside the device. To decide:
 
 - Where the copy is kept and who can access it.
 - How often it's made, which is also how much data can be lost at most.
@@ -266,7 +322,7 @@ The iOS app keeps its data only on the device. If the device fails, everything s
 
 ### Documentation
 
-Improve the documentation: describe the Android version, the results of the tests and how to restore a backup when they are ready, and check that the existing sections still match the code.
+Improve the documentation: describe the results of further tests and how to restore a backup when they are ready, and check that the existing sections still match the code.
 
 ### Column titles in the sausages report
 
@@ -292,7 +348,7 @@ The version is saved in `app/package.json` and `app/package-lock.json`. This com
 npm version minor --no-git-tag-version
 ```
 
-The iOS app has a separate version in `cordova/config.xml`, which has to be changed by hand.
+The iOS and Android apps have a separate version in `cordova/config.xml`, which has to be changed by hand.
 
 ## Commit convention
 

@@ -13,12 +13,14 @@
   "author": "Apache Cordova Team",
   "license": "Apache-2.0",
   "devDependencies": {
+    "cordova-android": "^15.1.0",
     "cordova-ios": "^8.2.0",
     "cordova-sqlite-storage": "^7.0.0"
   },
   "cordova": {
     "platforms": [
-      "ios"
+      "ios",
+      "android"
     ],
     "plugins": {
       "cordova-sqlite-storage": {}
