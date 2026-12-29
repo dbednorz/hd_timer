@@ -268,6 +268,10 @@ The iOS app keeps its data only on the device. If the device fails, everything s
 
 Improve the documentation: describe the Android version, the results of the tests and how to restore a backup when they are ready, and check that the existing sections still match the code.
 
+### Column titles in the sausages report
+
+Apply some styling to the column titles of the table in the sausages report. The table is in `app/src/components/ReportDialog.svelte`.
+
 ### Function names in `snake_case`
 
 Use `snake_case` for the names of all functions, e.g. `get_roller_sausages` instead of `getRollerSausages`. Most of them use `camelCase` now. Names that come from the browser, Node.js, Svelte, Vite or the plugin, such as `addEventListener` or `executeSql`, have to stay as they are. Rename the functions in a separate commit and update their names in this file too.
