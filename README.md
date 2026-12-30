@@ -122,6 +122,7 @@ Updates have to be signed with the same key. Keep the keystore out of the reposi
 │   ├── www/                    Copy of app/dist/
 │   └── config.xml              Name, identifier and version of the mobile apps
 ├── CONVENTION.md               Commit convention and versioning rules
+├── LICENSE                     MIT license
 └── PLAN.md                     Known problems and planned work
 ```
 
@@ -165,3 +166,11 @@ All tables are `STRICT`, and every `id` is `INTEGER PRIMARY KEY AUTOINCREMENT`. 
 When changing the structure, update both `app/src/db/schema.sql` and `SETUP` in `app/src/ts/device_db.ts`. `SETUP` only creates missing tables, so existing installations also need a migration.
 
 `hd_timer.db` is committed and changes whenever the app is used. Commit it only to change the starting data. `git restore app/src/db/hd_timer.db` resets it, which deletes all saved sales.
+
+## License
+
+HD Timer is available under the [MIT License](LICENSE). Files from other projects keep their own licenses:
+
+- Google Sans in `app/public/fonts/`: [SIL Open Font License 1.1](app/public/fonts/OFL.txt)
+- Svelte and Tailwind CSS in the built files: MIT, see [`THIRD-PARTY-NOTICES.txt`](app/public/THIRD-PARTY-NOTICES.txt)
+- `cordova/.gitignore` from Apache Cordova: Apache License 2.0

@@ -10,8 +10,8 @@
   "keywords": [
     "ecosystem:cordova"
   ],
-  "author": "Apache Cordova Team",
-  "license": "Apache-2.0",
+  "author": "Dominik Bednorz",
+  "license": "MIT",
   "devDependencies": {
     "cordova-android": "^15.1.0",
     "cordova-ios": "^8.2.0",
