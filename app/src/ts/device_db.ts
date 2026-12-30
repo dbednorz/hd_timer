@@ -99,7 +99,7 @@ export function isIosApp(): boolean {
 }
 
 // Checks if this is an Android app. Cordova serves it from https://localhost, so a website served over HTTPS would match too.
-export function is_android_app(): boolean {
+export function isAndroidApp(): boolean {
   return location.protocol === 'https:';
 }
 

@@ -2,13 +2,13 @@ import {
   insertAvailableSausage,
   insertLosses,
   insertRollerSausage,
-  is_android_app,
+  isAndroidApp,
   isIosApp,
   moveToHistory,
   selectAvailableSausages,
   selectRollerSausages,
   selectSausageHistory,
-} from './device-db.ts'; // Node needs the extension
+} from './device_db.ts'; // Node needs the extension
 
 export interface RollerSausage {
   id: number;
@@ -39,7 +39,7 @@ export interface HistorySausage {
 
 // Returns every sausage that is on the roller right now.
 export async function getRollerSausages(): Promise<RollerSausage[]> {
-  if (isIosApp() || is_android_app()) return selectRollerSausages();
+  if (isIosApp() || isAndroidApp()) return selectRollerSausages();
 
   const response = await fetch('/api/roller');
 
@@ -53,7 +53,7 @@ export async function getRollerSausages(): Promise<RollerSausage[]> {
 export async function getAvailableRollerSausages(): Promise<
   AvailableSausage[]
 > {
-  if (isIosApp() || is_android_app()) return selectAvailableSausages();
+  if (isIosApp() || isAndroidApp()) return selectAvailableSausages();
 
   const response = await fetch('/api/available');
   if (!response.ok) {
@@ -65,7 +65,7 @@ export async function getAvailableRollerSausages(): Promise<
 
 // Returns every sausage that was sold or lost.
 export async function getSausageHistory(): Promise<HistorySausage[]> {
-  if (isIosApp() || is_android_app()) return selectSausageHistory();
+  if (isIosApp() || isAndroidApp()) return selectSausageHistory();
 
   const response = await fetch('/api/history');
 
@@ -80,7 +80,7 @@ export async function getSausageHistory(): Promise<HistorySausage[]> {
 export async function addSausage(
   sausage: AvailableSausage,
 ): Promise<RollerSausage> {
-  if (isIosApp() || is_android_app()) return insertRollerSausage(sausage.id);
+  if (isIosApp() || isAndroidApp()) return insertRollerSausage(sausage.id);
 
   const response = await fetch('/api/roller', {
     method: 'POST',
@@ -113,7 +113,7 @@ export async function addAvailableSausage(
     );
   }
 
-  if (isIosApp() || is_android_app()) return insertAvailableSausage(name, img);
+  if (isIosApp() || isAndroidApp()) return insertAvailableSausage(name, img);
 
   const response = await fetch('/api/available', {
     method: 'POST',
@@ -131,7 +131,7 @@ export async function removeSausage(
   sausage: RollerSausage,
   state: RemovalState,
 ): Promise<void> {
-  if (isIosApp() || is_android_app()) return moveToHistory(sausage, state);
+  if (isIosApp() || isAndroidApp()) return moveToHistory(sausage, state);
 
   // The history goes first: if a request fails, the sausage stays on the roller instead of getting lost
   const added = await fetch('/api/history', {
@@ -171,7 +171,7 @@ export async function writeOffLosses(
     throw new Error(`The amount must be from 1 to ${MAX_LOSS_AMOUNT}`);
   }
 
-  if (isIosApp() || is_android_app()) return insertLosses(name, amount);
+  if (isIosApp() || isAndroidApp()) return insertLosses(name, amount);
 
   const response = await fetch('/api/history', {
     method: 'POST',

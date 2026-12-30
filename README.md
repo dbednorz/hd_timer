@@ -162,9 +162,9 @@ Don't edit the files in `cordova/www/` by hand, the next copy replaces them.
 
 ### Database on the device
 
-There is no Node.js server inside the iOS and Android apps, so they can't use the API. The functions in `app/src/ts/api.ts` check where the app runs: in a browser they send requests to the API, in the iOS and Android apps they call `app/src/ts/device-db.ts`. That file runs the SQL on the device with the [`cordova-sqlite-storage`](https://github.com/brody2consult/cordova-sqlite-storage) plugin, which `cordova prepare` installs.
+There is no Node.js server inside the iOS and Android apps, so they can't use the API. The functions in `app/src/ts/api.ts` check where the app runs: in a browser they send requests to the API, in the iOS and Android apps they call `app/src/ts/device_db.ts`. That file runs the SQL on the device with the [`cordova-sqlite-storage`](https://github.com/brody2consult/cordova-sqlite-storage) plugin, which `cordova prepare` installs.
 
-The apps are recognized by the protocol of the page: `app:` on iOS and `https:` on Android, where Cordova uses `https://localhost`. A website served over HTTPS would be taken for the Android app and couldn't load or save anything. Change `is_android_app()` in `app/src/ts/device-db.ts` before serving the browser version over HTTPS.
+The apps are recognized by the protocol of the page: `app:` on iOS and `https:` on Android, where Cordova uses `https://localhost`. A website served over HTTPS would be taken for the Android app and couldn't load or save anything. Change `isAndroidApp()` in `app/src/ts/device_db.ts` before serving the browser version over HTTPS.
 
 The first start creates the tables and adds the same 7 sausages as in the repository. Keep in mind:
 
@@ -243,7 +243,7 @@ All tables are `STRICT`, so SQLite rejects values of the wrong type. Every `id` 
 | `deleted_at` | `INTEGER` | Yes         | When it was sold or lost                                    |
 | `state`      | `TEXT`    | Yes         | `sold` or `loss`, other values are rejected                 |
 
-When the structure changes, update `app/src/db/schema.sql`, `SETUP` in `app/src/ts/device-db.ts` and this section too. `SETUP` only creates missing tables, so devices that already have the app also need a statement that changes the old ones.
+When the structure changes, update `app/src/db/schema.sql`, `SETUP` in `app/src/ts/device_db.ts` and this section too. `SETUP` only creates missing tables, so devices that already have the app also need a statement that changes the old ones.
 
 ## Styling
 
