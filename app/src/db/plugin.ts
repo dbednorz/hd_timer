@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { json } from 'node:stream/consumers';
 import type { Connect, Plugin } from 'vite';
-import { MAX_LOSS_AMOUNT, MAX_NAME_LENGTH } from '../ts/api.ts'; // Node needs the extension
+import { MAX_SAUSAGE_LOSS_AMOUNT, MAX_SAUSAGE_NAME_LENGTH } from '../ts/api.ts'; // Node needs the extension
 
 const DB_PATH = join(import.meta.dirname, 'hd_timer.db');
 
@@ -172,7 +172,7 @@ const handleAdd: Connect.NextHandleFunction = async (req, res, next) => {
       typeof amount !== 'number' ||
       !Number.isInteger(amount) ||
       amount < 1 ||
-      amount > MAX_LOSS_AMOUNT
+      amount > MAX_SAUSAGE_LOSS_AMOUNT
     ) {
       res.statusCode = 400;
       res.end();
@@ -224,7 +224,7 @@ const handleAvailableAdd: Connect.NextHandleFunction = async (
     if (
       typeof name !== 'string' ||
       !name.trim() ||
-      name.length > MAX_NAME_LENGTH
+      name.length > MAX_SAUSAGE_NAME_LENGTH
     ) {
       res.statusCode = 400;
       res.end();

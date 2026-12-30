@@ -7,7 +7,7 @@ Closes when the losses are saved to the history. If the amount is out of bounds 
 <script lang="ts">
 	import {
 		getAvailableRollerSausages,
-		MAX_LOSS_AMOUNT,
+		MAX_SAUSAGE_LOSS_AMOUNT,
 		writeOffLosses,
 		type AvailableSausage,
 	} from '../ts/api.ts';
@@ -156,7 +156,7 @@ Closes when the losses are saved to the history. If the amount is out of bounds 
 					autocomplete="off"
 					required
 					min="1"
-					max={MAX_LOSS_AMOUNT}
+					max={MAX_SAUSAGE_LOSS_AMOUNT}
 					step="1"
 				/>
 			</label>

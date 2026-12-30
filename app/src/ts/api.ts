@@ -23,9 +23,9 @@ export interface AvailableSausage {
   img: string;
 }
 
-export const MAX_NAME_LENGTH = 20; // of an available sausage, in characters
+export const MAX_SAUSAGE_NAME_LENGTH = 20; // of an available sausage, in characters
 
-export const MAX_LOSS_AMOUNT = 5; // of sausages written off at once
+export const MAX_SAUSAGE_LOSS_AMOUNT = 5; // of sausages written off at once
 
 export type RemovalState = 'sold' | 'loss';
 
@@ -107,9 +107,9 @@ export async function addAvailableSausage(
     throw new Error('The name of the sausage is empty');
   }
 
-  if (name.length > MAX_NAME_LENGTH) {
+  if (name.length > MAX_SAUSAGE_NAME_LENGTH) {
     throw new Error(
-      `The name of the sausage is longer than ${MAX_NAME_LENGTH} characters`,
+      `The name of the sausage is longer than ${MAX_SAUSAGE_NAME_LENGTH} characters`,
     );
   }
 
@@ -167,8 +167,12 @@ export async function writeOffLosses(
   name: string,
   amount: number,
 ): Promise<void> {
-  if (!Number.isInteger(amount) || amount < 1 || amount > MAX_LOSS_AMOUNT) {
-    throw new Error(`The amount must be from 1 to ${MAX_LOSS_AMOUNT}`);
+  if (
+    !Number.isInteger(amount) ||
+    amount < 1 ||
+    amount > MAX_SAUSAGE_LOSS_AMOUNT
+  ) {
+    throw new Error(`The amount must be from 1 to ${MAX_SAUSAGE_LOSS_AMOUNT}`);
   }
 
   if (isIosApp() || isAndroidApp()) return insertLosses(name, amount);
